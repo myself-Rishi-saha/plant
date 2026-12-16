@@ -1,5 +1,5 @@
 import {
-  HeadingFive,
+  HeadingFour,
   ParagraphL,
   ParagraphXL,
 } from 'src/styles/utils/typography'
@@ -15,35 +15,55 @@ export const SuccessModal = styled.View`
   display: flex;
   align-items: center;
   justify-content: center;
-  max-width: 340px;
-  gap: 32px;
-  padding: 40px 32px 0px 32px;
+  width: 340px;
+  max-width: 100%;
+  background-color: ${({ theme }) => theme.darkColors.dark2};
+  border-radius: 40px;
+  gap: 24px;
+  padding: 40px 32px 24px 32px;
 `
 
 export const ModalDescription = styled.Text`
   ${ParagraphL}
+  line-height: 22px;
   text-align: center;
-  color: ${({ theme }) => theme.other.white};
+  color: ${({ theme }) => theme.greyscale[200]};
 `
 
 export const ModalTitle = styled.Text`
-  ${HeadingFive}
+  ${HeadingFour}
   text-align: center;
   color: ${({ theme }) => theme.other.white};
 `
 
 export const Info = styled.Text`
   ${ParagraphXL}
+  font-weight: 500;
   color: ${({ theme }) => theme.other.white};
+  margin-bottom: 4px;
+`
+
+export const CheckboxWrap = styled.View`
+  align-items: center;
+  margin-top: 4px;
 `
 
 export const Wrapper = styled.View`
   width: 100%;
   display: flex;
-  gap: 24px;
+  gap: 20px;
+`
+
+export const FooterButtonWrap = styled.View`
+  padding: 12px 24px 24px 24px;
+  background-color: ${({ theme }) => theme.darkColors.dark1};
 `
 
 export const Container = styled.ScrollView`
-  display: flex;
-  gap: 71px;
+  flex: 1;
+`
+
+export const ScreenWrap = styled.View`
+  flex: 1;
+  background-color: ${({ theme }) => theme.darkColors.dark1};
 `

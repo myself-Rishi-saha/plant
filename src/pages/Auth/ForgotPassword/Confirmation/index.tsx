@@ -5,27 +5,30 @@ import {
   useBlurOnFulfill,
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field'
-import { useContext, useEffect, useState } from 'react'
+import { KeyboardAvoidingView, Platform } from 'react-native'
+import React, { useContext, useEffect, useState } from 'react'
 
 import { AppContext } from 'src/contexts/AppContext'
 import { AuthStackParamList } from 'src/navigators/AuthNavigator/AuthNavigator.types'
 import { Button } from 'src/components/Elements/Button'
 import { MethodTypes } from '../ResetMethod'
-import React from 'react'
 import { ResetPasswordWithEmail } from 'src/api/auth/Email'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { SignInWithOtp } from 'src/api/auth/Phone'
 import { StackScreenProps } from '@react-navigation/stack'
+import { StatusBar } from 'expo-status-bar'
 import { supabase } from 'src/utils/supabase'
 import { theme } from 'src/styles/theme'
 import { updateUserInfo } from 'src/api/auth/User'
+import { useHeaderHeight } from '@react-navigation/elements'
 
 const CELL_COUNT = 6
 
 export const Confirmation = ({
   route,
-}: StackScreenProps<AuthStackParamList>) => {
+}: StackScreenProps<AuthStackParamList, 'Confirmation'>) => {
   const { toggleResetPassword } = useContext(AppContext)
+  const headerHeight = useHeaderHeight()
   const [time, setTime] = useState(60)
   const [value, setValue] = useState('')
   const ref = useBlurOnFulfill({ value, cellCount: CELL_COUNT })
@@ -36,16 +39,16 @@ export const Confirmation = ({
   const { credentials, method, onConfirmation, info } = route.params
 
   useEffect(() => {
-    let SmsCounter
+    let smsCounter: ReturnType<typeof setTimeout>
     if (time > 0) {
-      SmsCounter = setTimeout(() => {
+      smsCounter = setTimeout(() => {
         setTime(time - 1)
       }, 1000)
     }
     return () => {
-      clearTimeout(SmsCounter)
+      clearTimeout(smsCounter)
     }
-  })
+  }, [time])
 
   const resendVerification = async () => {
     if (!time) {
@@ -68,7 +71,7 @@ export const Confirmation = ({
     } else if (method === MethodTypes.SMS) {
       SignInWithOtp({ phoneNumber: credentials })
     } else if (method === MethodTypes.PHONE_CHANGE) {
-      const data = updateUserInfo({ phone: credentials })
+      updateUserInfo({ phone: credentials })
         .then((userInfo) => console.log(userInfo))
         .catch((err) => console.error(err))
     }
@@ -108,49 +111,68 @@ export const Confirmation = ({
     }
   }
 
+  const targetDisplay = info || credentials || ''
+
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}
       edges={['bottom']}
     >
-      <Styled.Container>
-      <Styled.Wrapper>
-        <Styled.ConfirmationText ellipsizeMode="tail">
-          Code has been send to {info}
-        </Styled.ConfirmationText>
-        <Styled.StyledCodeField
-          ref={ref}
-          {...props}
-          value={value}
-          onChangeText={setValue}
-          cellCount={CELL_COUNT}
-          keyboardType="number-pad"
-          textContentType="oneTimeCode"
-          renderCell={({ index, symbol, isFocused }) => (
-            <Styled.TextCellContainer key={index}>
-              <Styled.TextCell
-                isFocused={isFocused}
-                onLayout={getCellOnLayoutHandler(index)}
-              >
-                {symbol || (isFocused ? <Cursor /> : null)}
-              </Styled.TextCell>
-            </Styled.TextCellContainer>
-          )}
-        />
-        <Styled.ResendButton
-          onPress={() => resendVerification()}
-          disabled={time !== 0}
-        >
-          <>
-            <Styled.ConfirmationText>Resend code </Styled.ConfirmationText>
-            <Styled.GreenConfirmationText>
-              {time !== 0 && `in ${time} s`}
-            </Styled.GreenConfirmationText>
-          </>
-        </Styled.ResendButton>
-      </Styled.Wrapper>
-      <Button onPress={() => verifyOtp()}>Verify</Button>
-      </Styled.Container>
+      <StatusBar style="light" />
+      <KeyboardAvoidingView
+        keyboardVerticalOffset={headerHeight}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{ flex: 1 }}
+      >
+        <Styled.Container>
+          <Styled.Wrapper>
+            <Styled.ConfirmationText ellipsizeMode="tail">
+              Code has been sent to {targetDisplay}
+            </Styled.ConfirmationText>
+            <Styled.StyledCodeField
+              ref={ref}
+              {...props}
+              value={value}
+              onChangeText={setValue}
+              cellCount={CELL_COUNT}
+              keyboardType="number-pad"
+              textContentType="oneTimeCode"
+              renderCell={({ index, symbol, isFocused }) => (
+                <Styled.TextCellContainer key={index} isFocused={isFocused}>
+                  <Styled.TextCell
+                    isFocused={isFocused}
+                    onLayout={getCellOnLayoutHandler(index)}
+                  >
+                    {symbol || (isFocused ? <Cursor /> : null)}
+                  </Styled.TextCell>
+                </Styled.TextCellContainer>
+              )}
+            />
+            <Styled.ResendButton
+              activeOpacity={0.7}
+              onPress={() => resendVerification()}
+              disabled={time !== 0}
+            >
+              {time !== 0 ? (
+                <Styled.ConfirmationText>
+                  Resend code in{' '}
+                  <Styled.GreenConfirmationText>
+                    {time}
+                  </Styled.GreenConfirmationText>{' '}
+                  s
+                </Styled.ConfirmationText>
+              ) : (
+                <Styled.GreenConfirmationText>
+                  Resend code
+                </Styled.GreenConfirmationText>
+              )}
+            </Styled.ResendButton>
+          </Styled.Wrapper>
+          <Button enableShadow onPress={() => verifyOtp()}>
+            Verify
+          </Button>
+        </Styled.Container>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   )
 }

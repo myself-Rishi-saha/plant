@@ -43,17 +43,17 @@ export const Wrapper = styled.View<{
   focused: boolean
 }>`
   background-color: ${({ theme, focused }) =>
-    focused ? `${theme.transparent.green}20` : theme.darkColors.dark2};
+    focused ? 'rgba(1, 183, 99, 0.08)' : theme.darkColors.dark2};
   ${({ theme, error }) => error && `border: 1px solid ${theme.status.error}`};
-  border-radius: 20px;
+  border-radius: 16px;
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  min-height: 59px;
+  min-height: 56px;
   border: ${({ focused, theme }) =>
     focused
-      ? `1px solid ${theme.primary[500]}`
+      ? `1.5px solid ${theme.primary[500]}`
       : `1px solid ${theme.darkColors.dark2}`};
 
   padding-right: ${({ rightIcon }) => (rightIcon ? '20px' : '0px')};

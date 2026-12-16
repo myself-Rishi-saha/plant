@@ -6,8 +6,8 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
 } from 'react-native'
-import React, { useContext, useEffect, useState } from 'react'
-import { storageSupabaseURL, supabase } from 'src/utils/supabase'
+import React, { useCallback, useContext, useEffect, useState } from 'react'
+import { storageSupabaseURL } from 'src/utils/supabase'
 
 import { AppContext } from 'src/contexts/AppContext'
 import { Bell } from 'src/assets/svg/Bell'
@@ -24,7 +24,6 @@ import { StackScreenProps } from '@react-navigation/stack'
 import { allFilters } from 'src/constants/filters'
 import { getProducts } from 'src/api/products'
 import { productWithRatingType } from 'src/types/product'
-import styled from 'styled-components/native'
 import { theme } from 'src/styles/theme'
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs'
 import { useForm } from 'react-hook-form'
@@ -34,63 +33,70 @@ export const Home = ({
 }: StackScreenProps<HomeStackParamList, 'Home'>) => {
   const { control } = useForm()
   const [selectedFilter, setSelectedFilter] = useState('All')
-  const [specialOffers, setSpecialOffers] = useState([])
-  const [products, setProducts] = useState<productWithRatingType[] | []>([])
+  const [specialOffers, setSpecialOffers] = useState<productWithRatingType[]>([])
+  const [products, setProducts] = useState<productWithRatingType[]>([])
   const [loading, setLoading] = useState(false)
-  const [fullNameOverflow, setFullNameOverflow] = useState(false)
   const bottomTabBarHeight = useBottomTabBarHeight()
-  const { user, setModalErrorText } = useContext(AppContext)
-
-  const { addProductToFavorites, favoriteProducts } = useContext(AppContext)
+  const {
+    user,
+    setModalErrorText,
+    addProductToFavorites,
+    favoriteProducts,
+  } = useContext(AppContext)
 
   const handleFilterChange = (filter: string) => {
     setSelectedFilter(filter)
   }
 
-  const getSpecialOfferProducts = async () => {
+  const getSpecialOfferProducts = useCallback(async () => {
     const { data, error } = await getProducts({ offerType: 'specialOffer' })
-    if (error)
-      return setModalErrorText(
+    if (error) {
+      setModalErrorText(
         `there was an error recieving all products. error code:${error.code}`
       )
-    setSpecialOffers(data || [])
-    return
-  }
+      return
+    }
+    setSpecialOffers((data as productWithRatingType[]) || [])
+  }, [setModalErrorText])
 
-  const getNormalProducts = async () => {
-    const { data, error } = await getProducts({ offerType: 'normal' })
-    if (error)
-      return setModalErrorText(
-        `there was an error recieving all products. error code:${error.code}`
-      )
-    setProducts(data || [])
-    return
-  }
-
-  useEffect(() => {
-    if (selectedFilter) {
-      const getProductsWithFilter = async () => {
-        const { data, error } = await getProducts({
-          offerType: 'normal',
-          type: selectedFilter,
-        })
-        setProducts(data || [])
+  const getNormalProducts = useCallback(
+    async (category: string) => {
+      const { data, error } = await getProducts({
+        offerType: 'normal',
+        type: category,
+      })
+      if (error) {
+        setModalErrorText(
+          `there was an error recieving all products. error code:${error.code}`
+        )
         return
       }
-
-      getProductsWithFilter()
-    }
-  }, [selectedFilter])
+      setProducts((data as productWithRatingType[]) || [])
+    },
+    [setModalErrorText]
+  )
 
   useEffect(() => {
-    const getAllProducts = async () => {
+    getNormalProducts(selectedFilter)
+  }, [selectedFilter, getNormalProducts])
+
+  useEffect(() => {
+    const loadSpecialOffers = async () => {
       setLoading(true)
       await getSpecialOfferProducts()
-      await getNormalProducts()
       setLoading(false)
     }
-    getAllProducts()
-  }, [])
+    loadSpecialOffers()
+  }, [getSpecialOfferProducts])
+
+  const handleRefresh = async () => {
+    setLoading(true)
+    await Promise.all([
+      getSpecialOfferProducts(),
+      getNormalProducts(selectedFilter),
+    ])
+    setLoading(false)
+  }
 
   return (
     <SafeAreaView
@@ -100,31 +106,26 @@ export const Home = ({
       <Styled.Container>
         <FlatList
           data={[]}
-          keyExtractor={() => 'key'}
+          keyExtractor={() => 'home-root'}
           renderItem={null}
+          showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
               progressBackgroundColor={theme.other.white}
               colors={[theme.primary[500]]}
               refreshing={Boolean(loading)}
-              onRefresh={async () => {
-                setLoading(true)
-                await getSpecialOfferProducts()
-                await getNormalProducts()
-                setLoading(false)
-              }}
+              onRefresh={handleRefresh}
               progressViewOffset={60}
             />
           }
-          contentContainerStyle={[
-            { minHeight: 1060, paddingBottom: bottomTabBarHeight + 24 },
-          ]}
+          contentContainerStyle={{
+            paddingBottom: bottomTabBarHeight + 24,
+          }}
           ListHeaderComponent={() => (
             <>
               <Styled.HomeHeader>
                 {user?.user_metadata?.avatar ? (
                   <Styled.ProfilePicture
-                    borderRadius={50}
                     source={{
                       uri: `${storageSupabaseURL}${
                         user?.user_metadata?.avatar
@@ -132,39 +133,41 @@ export const Home = ({
                     }}
                   />
                 ) : (
-                  <FontAwesome name="user-circle" size={47} color="grey" />
+                  <FontAwesome
+                    name="user-circle"
+                    size={48}
+                    color={theme.greyscale[600]}
+                  />
                 )}
-                <TouchableOpacity style={{ flex: 1 }}>
+                <TouchableOpacity activeOpacity={0.8} style={{ flex: 1 }}>
                   <Styled.UserInfo>
                     <Styled.WelcomeText>Good Morning 👋</Styled.WelcomeText>
-                    <Styled.Username numberOfLines={1} ellipsizeMode={'tail'}>
-                      {user?.user_metadata?.full_name}
+                    <Styled.Username numberOfLines={1} ellipsizeMode="tail">
+                      {user?.user_metadata?.full_name || 'Planton Lover'}
                     </Styled.Username>
                   </Styled.UserInfo>
                 </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => navigation.navigate('Notifications')}
-                >
-                  <Bell />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => navigation.navigate('Wishlist')}
-                >
-                  <Heart />
-                </TouchableOpacity>
+                <Styled.HeaderActionsRow>
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('Notifications')}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  >
+                    <Bell />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate('Wishlist')}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  >
+                    <Heart />
+                  </TouchableOpacity>
+                </Styled.HeaderActionsRow>
               </Styled.HomeHeader>
               <TouchableWithoutFeedback
                 onPress={() => {
-                  navigation.navigate('Search')
+                  navigation.navigate('Search', {})
                 }}
               >
-                <Styled.SearchContainer
-                  style={{
-                    shadowColor: '#0000008d',
-                    backgroundColor: theme.darkColors.dark1,
-                    elevation: 23,
-                  }}
-                >
+                <Styled.SearchContainer>
                   <SearchInput
                     leftIcon={<Search />}
                     name="search"
@@ -173,12 +176,19 @@ export const Home = ({
                     inputProps={{
                       placeholderTextColor: theme.greyscale[600],
                       onPressIn: () => {
-                        navigation.navigate('Search')
+                        navigation.navigate('Search', {})
                       },
                       editable: false,
                       focusable: false,
                     }}
-                    rightIcon={<Misc />}
+                    rightIcon={
+                      <TouchableOpacity
+                        onPress={() => navigation.navigate('Search', {})}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      >
+                        <Misc />
+                      </TouchableOpacity>
+                    }
                   />
                 </Styled.SearchContainer>
               </TouchableWithoutFeedback>
@@ -198,6 +208,7 @@ export const Home = ({
                         selectedFilters: { offerType: 'specialOffer' },
                       })
                     }
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
                     <Styled.GreenButton>See All</Styled.GreenButton>
                   </TouchableOpacity>
@@ -205,19 +216,15 @@ export const Home = ({
                 <FlatList
                   data={specialOffers}
                   horizontal
-                  renderItem={({ item, index }) => (
+                  showsHorizontalScrollIndicator={false}
+                  keyExtractor={(item) => String(item.id)}
+                  contentContainerStyle={{
+                    paddingHorizontal: 24,
+                    gap: 16,
+                  }}
+                  renderItem={({ item }) => (
                     <Product
-                      style={{
-                        marginRight:
-                          index === specialOffers?.length - 1
-                            ? 24
-                            : index % 2 !== 0
-                            ? 0
-                            : 15,
-                        marginLeft: index === 0 ? 24 : index === 1 ? 0 : 15,
-                      }}
                       product={item}
-                      key={item.id}
                       size="large"
                       liked={!!favoriteProducts.get(item.id)}
                       handleAddToFavorites={addProductToFavorites}
@@ -231,29 +238,24 @@ export const Home = ({
                     Most Popular
                   </Styled.MostPopularTitle>
                   <TouchableOpacity
-                    onPress={() =>
-                      navigation.navigate('Search', {
-                        selectedFilters: { offerType: 'normal' },
-                      })
-                    }
+                    onPress={() => navigation.navigate('MostPopular')}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
                     <Styled.GreenButton>See All</Styled.GreenButton>
                   </TouchableOpacity>
                 </Styled.MostPopularHeader>
                 <FlatList
                   data={allFilters}
+                  keyExtractor={(item) => String(item.id)}
                   contentContainerStyle={{
-                    display: 'flex',
                     gap: 10,
                     alignItems: 'center',
-                    flexDirection: 'row',
                     paddingHorizontal: 24,
                   }}
                   horizontal
                   showsHorizontalScrollIndicator={false}
-                  renderItem={({ item, index }) => (
+                  renderItem={({ item }) => (
                     <Chip
-                      key={item.id}
                       onPress={() => handleFilterChange(item.filter)}
                       selected={selectedFilter === item.filter}
                       text={item.filter}
@@ -263,14 +265,19 @@ export const Home = ({
                 <FlatList
                   data={products}
                   numColumns={2}
-                  style={{ paddingLeft: 24, paddingRight: 24 }}
-                  renderItem={({ item, index }) => (
+                  scrollEnabled={false}
+                  keyExtractor={(item) => String(item.id)}
+                  columnWrapperStyle={{
+                    justifyContent: 'space-between',
+                    gap: 16,
+                    marginBottom: 20,
+                  }}
+                  contentContainerStyle={{
+                    paddingHorizontal: 24,
+                  }}
+                  renderItem={({ item }) => (
                     <Product
-                      style={{
-                        marginRight: index % 2 !== 0 ? 0 : 15,
-                      }}
                       product={item}
-                      key={item.id}
                       liked={!!favoriteProducts.get(item.id)}
                       handleAddToFavorites={addProductToFavorites}
                     />
@@ -284,5 +291,3 @@ export const Home = ({
     </SafeAreaView>
   )
 }
-
-const StyledText = styled.Text``

@@ -49,14 +49,14 @@ export const TotalPriceValue = styled.Text`
 
 export const TotalPriceLabel = styled.Text`
   ${ParagraphS}
-  color: ${({ theme }) => theme.other.white}
+  color: ${({ theme }) => theme.greyscale[400]};
 `
 
 export const TotalPrice = styled.View`
   display: flex;
   gap: 6px;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
 `
 
 export const CheckoutBoldArrow = styled.View`

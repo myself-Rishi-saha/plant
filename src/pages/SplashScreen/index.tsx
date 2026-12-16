@@ -13,8 +13,12 @@ export const SplashScreen = () => {
     >
       <StatusBar style="light" />
       <Styled.Container>
-        <Styled.StyledLogo />
-        <Styled.StyledLoading />
+        <Styled.LogoWrap>
+          <Styled.StyledLogo />
+        </Styled.LogoWrap>
+        <Styled.LoadingWrap>
+          <Styled.StyledLoading style={{ width: 150, height: 150 }} />
+        </Styled.LoadingWrap>
       </Styled.Container>
     </SafeAreaView>
   )

@@ -71,7 +71,7 @@ export const Input = ({
               !mask ? (
                 <Styled.StyledInput
                   secureTextEntry={showPassword}
-                  placeholderTextColor={theme.greyscale[50]}
+                  placeholderTextColor={theme.greyscale[500]}
                   ref={ref}
                   onChangeText={field.onChange}
                   value={

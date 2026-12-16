@@ -10,6 +10,7 @@ export type HomeStackParamList = {
   }
   Notifications: undefined
   Wishlist: undefined
+  MostPopular: undefined
   Product: {
     id: number
   }

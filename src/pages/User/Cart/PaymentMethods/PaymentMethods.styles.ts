@@ -9,9 +9,7 @@ import { Button } from 'src/components/Elements/Button'
 import { MiniCard } from 'src/components/Elements/MiniCard'
 import styled from 'styled-components/native'
 
-export const ModalViewReceiptButton = styled(Button)`
-  background-color: ${({ theme }) => theme.darkColors.dark3};
-`
+export const ModalViewReceiptButton = styled(Button)``
 
 export const ModalViewOrderButton = styled(Button)``
 
@@ -19,12 +17,14 @@ export const ModalButtons = styled.View`
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
   gap: 12px;
 `
 
 export const ModalDesc = styled.Text`
   ${ParagraphL}
-  color: ${({ theme }) => theme.other.white}
+  color: ${({ theme }) => theme.other.white};
+  text-align: center;
 `
 
 export const ModalTitle = styled.Text`

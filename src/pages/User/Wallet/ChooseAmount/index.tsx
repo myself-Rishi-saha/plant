@@ -30,8 +30,17 @@ export const ChooseAmount = ({
     })
   }
 
+  const currentAmount = Number(watch('topUpAmount')) || 0
+
   return (
-    <Styled.Container style={{ paddingBottom: 24 + insets.bottom }}>
+    <Styled.Container
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{
+        padding: 24,
+        paddingBottom: 24 + insets.bottom,
+        gap: 20,
+      }}
+    >
       <Styled.Title>Enter the amount of top up</Styled.Title>
       <Styled.AmountInput
         name="topUpAmount"
@@ -43,7 +52,8 @@ export const ChooseAmount = ({
           placeholderTextColor: theme.primary[500],
           style: {
             color: theme.primary[500],
-            fontSize: 48,
+            fontSize: 44,
+            fontWeight: '700',
           },
           textAlign: 'center',
           textAlignVertical: 'center',
@@ -54,20 +64,22 @@ export const ChooseAmount = ({
       />
       {topUpAmounts.map((amountArray, index) => (
         <Styled.AmountsContainer key={index}>
-          {amountArray.map((amount, index) => (
+          {amountArray.map((amount, chipIndex) => (
             <Styled.AmountChip
-              key={index}
+              key={chipIndex}
+              selected={currentAmount === amount}
               onPress={() => changeCurrentAmount(amount)}
-              text={`₹${amount?.toLocaleString('en-IN')}`}
-              selected={false}
-            />
+            >
+              <Styled.AmountChipText>
+                ₹{amount?.toLocaleString('en-IN')}
+              </Styled.AmountChipText>
+            </Styled.AmountChip>
           ))}
         </Styled.AmountsContainer>
       ))}
       <Button
-        disabled={
-          Number(watch('topUpAmount')) <= 0 || !Number(watch('topUpAmount'))
-        }
+        enableShadow={currentAmount > 0}
+        disabled={currentAmount <= 0}
         onPress={() => handleSubmit(handleFormSubmit)()}
       >
         Continue

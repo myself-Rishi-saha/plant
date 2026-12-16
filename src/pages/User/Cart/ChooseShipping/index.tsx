@@ -27,7 +27,7 @@ export const ChooseShipping = ({
   const [shippingTypes, setShippingTypes] = useState<ShippingTypeType[] | []>(
     []
   )
-  const { setLoading } = useContext(AppContext)
+  const { setLoading, loading } = useContext(AppContext)
 
   const Params = route.params
 
@@ -69,6 +69,8 @@ export const ChooseShipping = ({
           paddingBottom: 140 + insets.bottom,
         }}
         data={shippingTypes}
+        keyExtractor={(item, index) => String(item.id ?? index)}
+        refreshing={Boolean(loading)}
         renderItem={({ item }: { item: ShippingTypeType }) => (
           <MiniCard onPress={() => changeShippingType(item)}>
             <Styled.ShippingTypeIcon>

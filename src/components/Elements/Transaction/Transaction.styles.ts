@@ -3,14 +3,14 @@ import { HeadingSix, ParagraphM } from 'src/styles/utils/typography'
 import styled from 'styled-components/native'
 
 export const TransactionType = styled.Text`
-  color: ${({ theme }) => theme.other.white};
+  color: ${({ theme }) => theme.greyscale[400]};
   margin-left: auto;
   margin-right: 5px;
   ${ParagraphM}
 `
 
 export const TransactionDate = styled.Text`
-  color: ${({ theme }) => theme.other.white};
+  color: ${({ theme }) => theme.greyscale[500]};
   ${ParagraphM}
 `
 
@@ -47,14 +47,14 @@ export const TransactionIcon = styled.View<{ type: string }>`
   width: 60px;
   height: 60px;
   background-color: ${({ theme, type }) =>
-    type === 'Top Ups' ? theme.primary[500] : theme.greyscale[500]};
+    type === 'Top Ups' ? theme.primary[500] : theme.darkColors.dark3};
   border-radius: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
 `
 
-export const Container = styled.View`
+export const Container = styled.TouchableOpacity`
   display: flex;
   flex-direction: row;
   gap: 20px;

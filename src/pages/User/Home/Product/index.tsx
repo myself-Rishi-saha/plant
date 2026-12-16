@@ -1,28 +1,28 @@
 import * as Styled from './Product.styles'
 
 import React, { useContext, useEffect, useRef, useState } from 'react'
-import { productType, productWithRatingType } from 'src/types/product'
-
-import { AppContext } from 'src/contexts/AppContext'
-import { Bag } from 'src/assets/svg/Bag'
-import { Button } from 'src/components/Elements/Button'
-import Carousel from 'react-native-reanimated-carousel'
 import { Dimensions } from 'react-native'
+import Carousel from 'react-native-reanimated-carousel'
 import Dots from 'react-native-dots-pagination'
-import { Heart } from 'src/assets/svg/Heart'
-import { HomeStackParamList } from 'src/navigators/HomeNavigator/HomeNavigator.types'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Quantity } from 'src/components/Form/Elements/Quantity'
-import { RatingStar } from 'src/assets/svg/RatingStar'
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context'
 import { StackScreenProps } from '@react-navigation/stack'
 import { TouchableOpacity } from 'react-native-gesture-handler'
+
 import { addProductToCart } from 'src/api/cart'
 import { getProduct } from 'src/api/products'
+import { Bag } from 'src/assets/svg/Bag'
+import { Heart } from 'src/assets/svg/Heart'
+import { RatingStar } from 'src/assets/svg/RatingStar'
+import { Button } from 'src/components/Elements/Button'
+import { Quantity } from 'src/components/Form/Elements/Quantity'
+import { AppContext } from 'src/contexts/AppContext'
+import { HomeStackParamList } from 'src/navigators/HomeNavigator/HomeNavigator.types'
 import { theme } from 'src/styles/theme'
+import { productWithRatingType } from 'src/types/product'
 
 export const Product = ({
   route,
@@ -44,10 +44,11 @@ export const Product = ({
   const { id } = route.params
   const [focusedImage, setFocusedImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
+
   useEffect(() => {
     const getProductInfo = async () => {
       setLoading(true)
-      const { data, error } = await getProduct({ id: id })
+      const { data, error } = await getProduct({ id })
       if (data) setProductInfo(data as productWithRatingType)
       if (error)
         setModalErrorText(
@@ -59,8 +60,8 @@ export const Product = ({
   }, [id])
 
   const handleQuantity = (type: 'add' | 'rem') => {
-    type === 'add' && setQuantity((prev) => prev + 1)
-    type === 'rem' && quantity !== 1 && setQuantity((prev) => prev - 1)
+    if (type === 'add') setQuantity((prev) => prev + 1)
+    if (type === 'rem' && quantity > 1) setQuantity((prev) => prev - 1)
   }
 
   const handleAddProductToCart = async () => {
@@ -72,14 +73,17 @@ export const Product = ({
     }
   }
 
+  const totalPrice = (productInfo?.price ?? 0) * quantity
+
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}
       edges={['bottom', 'left', 'right']}
     >
       <Styled.Container
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={{
-          paddingBottom: Math.max(insets.bottom, 16) + 16,
+          paddingBottom: 16,
         }}
       >
         <Styled.ProductImageContaiener>
@@ -107,7 +111,7 @@ export const Product = ({
             data={productInfo?.image ?? []}
             scrollAnimationDuration={1000}
             onSnapToItem={(index) => setFocusedImage(index)}
-            renderItem={({ index, item }) => (
+            renderItem={({ item }) => (
               <Styled.ProductImage
                 style={{ height: imageHeight }}
                 resizeMode="cover"
@@ -118,7 +122,7 @@ export const Product = ({
           <Styled.DotsContainer>
             <Dots
               activeColor={theme.primary[500]}
-              passiveColor={theme.greyscale[400]}
+              passiveColor={theme.greyscale[600]}
               alignDotsOnXAxis
               activeDotWidth={32}
               active={focusedImage}
@@ -127,62 +131,77 @@ export const Product = ({
           </Styled.DotsContainer>
         </Styled.ProductImageContaiener>
 
-      <Styled.ProductInfoContainer>
-        <Styled.InfoTopBar>
-          <Styled.ProductTitle>{productInfo?.name}</Styled.ProductTitle>
-          <TouchableOpacity onPress={() => addProductToFavorites(productInfo)}>
-            <Heart
-              fill={!!favoriteProducts.get(id) ? theme.primary[500] : 'transparent'}
-              stroke={theme.primary[500]}
-            />
-          </TouchableOpacity>
-        </Styled.InfoTopBar>
-        <Styled.InfoBottomBar>
-          <Styled.AmountSoldText>
-            {productInfo?.sold_amount} Sold
-          </Styled.AmountSoldText>
-          <RatingStar />
-          <TouchableOpacity
-            onPress={() =>
-              navigation.navigate('Reviews', {
-                name: `${productInfo?.average_rating} (${productInfo?.reviews_amount} reviews)`,
-                productId: productInfo?.id,
-                reviewsAmount: productInfo?.reviews_amount,
-              })
-            }
-          >
-            <Styled.ReviewText>
-              {productInfo?.average_rating} (
-              {productInfo?.reviews_amount?.toLocaleString()} reviews)
-            </Styled.ReviewText>
-          </TouchableOpacity>
-        </Styled.InfoBottomBar>
-        <Styled.InfoTitle>Description</Styled.InfoTitle>
-        <Styled.Description>{productInfo?.description}</Styled.Description>
-        <Styled.QuantityContainer>
-          <Styled.InfoTitle>Quantity</Styled.InfoTitle>
-          <Quantity handleQuantity={handleQuantity} value={quantity} />
-        </Styled.QuantityContainer>
-          <Styled.PurchaseContainer>
-            <Styled.PriceContainer>
-              <Styled.PriceTitle>Total price</Styled.PriceTitle>
-              <Styled.PriceValue>
-                ₹{productInfo?.price?.toLocaleString('en-IN') ?? 0}
-              </Styled.PriceValue>
-            </Styled.PriceContainer>
-            <Button
-              shadowProps={{ containerStyle: { flex: 1 } }}
-              enableShadow={true}
-              onPress={() => handleAddProductToCart()}
+        <Styled.ProductInfoContainer>
+          <Styled.InfoTopBar>
+            <Styled.ProductTitle>{productInfo?.name}</Styled.ProductTitle>
+            <TouchableOpacity
+              onPress={() =>
+                productInfo && addProductToFavorites(productInfo)
+              }
             >
-              <Styled.ButtonContent>
-                <Bag fill={theme.other.white} />
-                <Styled.PurchaseText>Add to Cart</Styled.PurchaseText>
-              </Styled.ButtonContent>
-            </Button>
-          </Styled.PurchaseContainer>
+              <Heart
+                fill={
+                  !!favoriteProducts.get(id)
+                    ? theme.primary[500]
+                    : 'transparent'
+                }
+                stroke={theme.primary[500]}
+              />
+            </TouchableOpacity>
+          </Styled.InfoTopBar>
+
+          <Styled.InfoBottomBar>
+            <Styled.AmountSoldText>
+              {(productInfo?.sold_amount ?? 0).toLocaleString('en-IN')} Sold
+            </Styled.AmountSoldText>
+            <RatingStar />
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate('Reviews', {
+                  name: productInfo?.reviews_amount
+                    ? `${productInfo?.average_rating ?? 0} (${productInfo?.reviews_amount?.toLocaleString('en-IN')} reviews)`
+                    : 'Reviews',
+                  productId: productInfo?.id ?? id,
+                  reviewsAmount: productInfo?.reviews_amount ?? 0,
+                })
+              }
+            >
+              <Styled.ReviewText>
+                {productInfo?.average_rating ?? 0} (
+                {(productInfo?.reviews_amount ?? 0).toLocaleString('en-IN')}{' '}
+                reviews)
+              </Styled.ReviewText>
+            </TouchableOpacity>
+          </Styled.InfoBottomBar>
+
+          <Styled.InfoTitle>Description</Styled.InfoTitle>
+          <Styled.Description>{productInfo?.description}</Styled.Description>
+
+          <Styled.QuantityContainer>
+            <Styled.InfoTitle>Quantity</Styled.InfoTitle>
+            <Quantity handleQuantity={handleQuantity} value={quantity} />
+          </Styled.QuantityContainer>
         </Styled.ProductInfoContainer>
       </Styled.Container>
+
+      <Styled.PurchaseContainer>
+        <Styled.PriceContainer>
+          <Styled.PriceTitle>Total price</Styled.PriceTitle>
+          <Styled.PriceValue>
+            ₹{totalPrice.toLocaleString('en-IN')}
+          </Styled.PriceValue>
+        </Styled.PriceContainer>
+        <Button
+          shadowProps={{ containerStyle: { flex: 1 } }}
+          enableShadow={true}
+          onPress={handleAddProductToCart}
+        >
+          <Styled.ButtonContent>
+            <Bag fill={theme.other.white} />
+            <Styled.PurchaseText>Add to Cart</Styled.PurchaseText>
+          </Styled.ButtonContent>
+        </Button>
+      </Styled.PurchaseContainer>
     </SafeAreaView>
   )
 }

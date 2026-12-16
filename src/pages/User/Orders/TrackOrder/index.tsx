@@ -20,27 +20,27 @@ export const TrackOrder = ({
     {
       title: 'Order In Transit - Dec 17',
       time: '15:20 PM',
-      address: '32 Manchester Ave. Ringgold, GA 30736',
+      address: 'Planton Bengaluru Hub, Koramangala 4th Block, Bengaluru 560034',
     },
     {
-      title: 'Order ... Customs Port - Dec 16',
+      title: 'Order at Regional Hub - Dec 16',
       time: '14:40 PM',
-      address: '4 Evergreen Street Lake Zurich, IL 60047',
+      address: 'Planton Mumbai Fulfillment Hub, Andheri East, Mumbai 400069',
     },
     {
-      title: 'Orders are ... Shipped - Dec 15',
+      title: 'Orders are Shipped - Dec 15',
       time: '11:30 AM',
-      address: '32 Manchester Ave. Ringgold, GA 30736',
+      address: 'Planton Delhi Nursery Dispatch, Okhla Phase III, New Delhi 110020',
     },
     {
       title: 'Order is in Packing - Dec 15',
       time: '10:25 AM',
-      address: '32 Manchester Ave. Ringgold, GA 30736',
+      address: 'Planton GreenHouse Facility, Sector 18, Gurugram 122015',
     },
     {
       title: 'Verified Payments - Dec 15',
       time: '10:04 AM',
-      address: '32 Manchester Ave. Ringgold, GA 30736',
+      address: 'Planton Payments Gateway, MG Road, Bengaluru 560001',
     },
   ])
 
@@ -68,6 +68,8 @@ export const TrackOrder = ({
         padding: 24,
         paddingBottom: 24 + insets.bottom,
       }}
+      refreshing={Boolean(false)}
+      keyExtractor={(item, index) => `${item.title}-${index}`}
       ListHeaderComponentStyle={{ gap: 24 }}
       ListHeaderComponent={
         <>

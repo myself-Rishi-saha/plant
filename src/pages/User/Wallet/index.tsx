@@ -10,13 +10,16 @@ import { TouchableOpacity } from 'react-native-gesture-handler'
 import { Transaction } from 'src/components/Elements/Transaction'
 import { TransactionType } from 'src/types/transactions'
 import { WalletStackParamList } from 'src/navigators/WalletNavigator/WalletNavigator.types'
+import { buildReceiptFromTransaction } from 'src/helpers/buildReceipt'
 import { getCreditBalance } from 'src/api/balances'
 import { getUserTransactions } from 'src/api/transactions'
 import { useFocusEffect } from '@react-navigation/native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export const Wallet = ({
   navigation,
 }: StackScreenProps<WalletStackParamList, 'MyWallet'>) => {
+  const insets = useSafeAreaInsets()
   const [transactions, setTransactions] = useState<TransactionType[] | []>([])
   const [balance, setBalance] = useState(0)
 
@@ -35,8 +38,8 @@ export const Wallet = ({
       setLoading(false)
       setModalErrorText('there was an error getting your transactions')
     }
-    setBalance(userBalance.data?.balance)
-    setTransactions(data)
+    setBalance(userBalance.data?.balance ?? 0)
+    setTransactions(data || [])
     setLoading(false)
   }
 
@@ -49,11 +52,15 @@ export const Wallet = ({
   return (
     <FlatList
       ListHeaderComponentStyle={{ gap: 24 }}
-      contentContainerStyle={{ padding: 24, paddingBottom: 32, gap: 24 }}
+      contentContainerStyle={{
+        padding: 24,
+        paddingBottom: 32 + insets.bottom,
+        gap: 24,
+      }}
       ListHeaderComponent={
         <>
           <Card
-            username={`${user?.user_metadata?.full_name}`}
+            username={`${user?.user_metadata?.full_name || 'Planton User'}`}
             navigation={navigation}
             balance={balance}
           />
@@ -70,6 +77,7 @@ export const Wallet = ({
         </>
       }
       refreshing={Boolean(loading)}
+      keyExtractor={(item) => String(item.id)}
       data={transactions}
       onRefresh={() => {
         getTransactionsAndBalance()
@@ -83,6 +91,11 @@ export const Wallet = ({
           amount={item.amount}
           name={item.name}
           type={item.type}
+          onPress={() =>
+            navigation.navigate('EReceipt', {
+              receipt: buildReceiptFromTransaction(item),
+            })
+          }
         />
       )}
     />

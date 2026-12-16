@@ -1,25 +1,26 @@
 import * as Styled from './CreateAccount.styles'
 
-import { EmailSignup, SocialLogin } from 'src/api/auth'
-import React, { useState } from 'react'
 import {
-  SignupButton,
-  SignupButtonText,
-  SignupText,
-  SignupWrap,
-} from '../AuthMethod/AuthMethod.styles'
+  AppleIcon,
+  AuthFooterPrompt,
+  FacebookIcon,
+  GoogleIcon,
+  OrContinueWith,
+} from '../components/AuthShared'
+import { EmailSignup, SocialLogin } from 'src/api/auth'
+import { KeyboardAvoidingView, Platform } from 'react-native'
+import React, { useState } from 'react'
 
-import { AntDesign } from '@expo/vector-icons'
 import { Button } from 'src/components/Elements/Button'
 import { Checkbox } from 'src/components/Form/Elements/Checkbox'
-import { ChoiceSplit } from 'src/components/Elements/ChoiceSplit'
 import { Email } from 'src/assets/svg/Email'
-import { FontAwesome5 } from '@expo/vector-icons'
 import { Input } from 'src/components/Form/Elements/Inputs/Input'
 import { Logo } from 'src/assets/svg/Logo'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { StatusBar } from 'expo-status-bar'
 import { theme } from 'src/styles/theme'
 import { useForm } from 'react-hook-form'
+import { useHeaderHeight } from '@react-navigation/elements'
 
 export const CreateAccount = ({ navigation }) => {
   const {
@@ -27,8 +28,13 @@ export const CreateAccount = ({ navigation }) => {
     handleSubmit,
     formState: { errors },
     setError,
+    watch,
   } = useForm()
   const [loading, setLoading] = useState(false)
+  const headerHeight = useHeaderHeight()
+
+  const emailValue = watch('email')
+  const passwordValue = watch('password')
 
   const onFormSubmit = async (formData) => {
     const { email, password, rememberMe } = formData
@@ -53,79 +59,120 @@ export const CreateAccount = ({ navigation }) => {
       style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}
       edges={['bottom']}
     >
-      <Styled.Container
-        contentContainerStyle={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 38,
-          paddingTop: 30,
-          paddingBottom: 40,
-        }}
+      <StatusBar style="light" />
+      <KeyboardAvoidingView
+        keyboardVerticalOffset={headerHeight}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{ flex: 1 }}
       >
-      <Logo />
-      <Styled.Title>Create Your Account</Styled.Title>
-      <Styled.Form>
-        <Input
-          name={'email'}
-          control={control}
-          leftIcon={<Email />}
-          placeholder="Email"
-          rules={{ required: 'Enter an email' }}
-          errors={errors}
-        />
-        <Input
-          name={'password'}
-          control={control}
-          leftIcon={<Styled.Lock source={require('src/assets/img/Lock.png')} />}
-          type="password"
-          placeholder="Password"
-          inputProps={{
-            textContentType: 'newPassword',
+        <Styled.Container
+          contentContainerStyle={{
+            flexGrow: 1,
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingTop: 16,
+            paddingBottom: 24,
           }}
-          rules={{
-            required: 'Enter a password',
-            minLength: {
-              value: 6,
-              message: 'The minimum length is 6 characters',
-            },
-          }}
-          errors={errors}
-        />
-        <Checkbox name="rememberMe" control={control} label="Remember me" />
-        <Button loading={loading} onPress={handleSubmit(onFormSubmit)}>
-          Sign up
-        </Button>
-      </Styled.Form>
-      <ChoiceSplit />
-      <Styled.OtherMethods>
-        <Styled.SocialButtons>
-          <Styled.SocialButton disabled>
-            <FontAwesome5 name="facebook" size={24} color="white" />
-          </Styled.SocialButton>
-          <Styled.SocialButton>
-            <AntDesign
-              name="google"
-              size={24}
-              color="white"
-              onPress={() => SocialLogin({ provider: 'google' })}
-            />
-          </Styled.SocialButton>
-          <Styled.SocialButton disabled>
-            <AntDesign name="apple1" size={24} color="black" />
-          </Styled.SocialButton>
-        </Styled.SocialButtons>
-      </Styled.OtherMethods>
-      <Styled.StyledSignupWrap>
-        <SignupText>Already have an account?</SignupText>
-        <SignupButton
-          onPress={() => {
-            navigation.navigate('Login')
-          }}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
-          <SignupButtonText>Sign in</SignupButtonText>
-        </SignupButton>
-      </Styled.StyledSignupWrap>
-      </Styled.Container>
+          <Styled.MainContent>
+            <Logo />
+            <Styled.Title>Create Your Account</Styled.Title>
+            <Styled.Form>
+              <Input
+                name="email"
+                control={control}
+                leftIcon={
+                  <Email
+                    fill={emailValue ? theme.other.white : theme.greyscale[500]}
+                  />
+                }
+                placeholder="Email"
+                inputProps={{
+                  keyboardType: 'email-address',
+                  autoCapitalize: 'none',
+                  textContentType: 'emailAddress',
+                }}
+                rules={{ required: 'Enter an email' }}
+                errors={errors}
+              />
+              <Input
+                name="password"
+                control={control}
+                leftIcon={
+                  <Styled.Lock
+                    source={require('src/assets/img/Lock.png')}
+                    style={{
+                      tintColor: passwordValue
+                        ? theme.other.white
+                        : theme.greyscale[500],
+                    }}
+                  />
+                }
+                type="password"
+                placeholder="Password"
+                inputProps={{
+                  textContentType: 'newPassword',
+                }}
+                rules={{
+                  required: 'Enter a password',
+                  minLength: {
+                    value: 6,
+                    message: 'The minimum length is 6 characters',
+                  },
+                }}
+                errors={errors}
+              />
+              <Checkbox
+                name="rememberMe"
+                control={control}
+                label="Remember me"
+              />
+              <Button
+                loading={loading}
+                disabled={loading}
+                enableShadow
+                onPress={handleSubmit(onFormSubmit)}
+              >
+                Sign up
+              </Button>
+            </Styled.Form>
+
+            <Styled.OtherMethods>
+              <OrContinueWith />
+              <Styled.SocialButtons>
+                <Styled.SocialButton
+                  activeOpacity={0.8}
+                  onPress={() => SocialLogin({ provider: 'facebook' })}
+                >
+                  <FacebookIcon />
+                </Styled.SocialButton>
+                <Styled.SocialButton
+                  activeOpacity={0.8}
+                  onPress={() => SocialLogin({ provider: 'google' })}
+                >
+                  <GoogleIcon />
+                </Styled.SocialButton>
+                <Styled.SocialButton
+                  activeOpacity={0.8}
+                  onPress={() => SocialLogin({ provider: 'apple' })}
+                >
+                  <AppleIcon />
+                </Styled.SocialButton>
+              </Styled.SocialButtons>
+            </Styled.OtherMethods>
+          </Styled.MainContent>
+
+          <Styled.StyledSignupWrap>
+            <AuthFooterPrompt
+              prompt="Already have an account?"
+              actionLabel="Sign in"
+              onPress={() => navigation.navigate('Login')}
+            />
+          </Styled.StyledSignupWrap>
+        </Styled.Container>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   )
 }

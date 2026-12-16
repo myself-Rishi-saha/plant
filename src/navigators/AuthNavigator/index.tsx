@@ -1,3 +1,4 @@
+import { Arrow } from 'src/assets/svg/Arrow'
 import { AuthMethod } from 'src/pages/Auth/AuthMethod'
 import { AuthStackParamList } from './AuthNavigator.types'
 import { Confirmation } from 'src/pages/Auth/ForgotPassword/Confirmation'
@@ -19,7 +20,12 @@ const AuthNavigator = () => {
   return (
     <Navigator
       initialRouteName="Welcome"
-      screenOptions={defaultStackScreenOptions}
+      screenOptions={{
+        ...defaultStackScreenOptions,
+        headerBackTitleVisible: false,
+        headerBackImage: () => <Arrow />,
+        headerLeftContainerStyle: { paddingLeft: 12 },
+      }}
     >
       <Screen
         options={{

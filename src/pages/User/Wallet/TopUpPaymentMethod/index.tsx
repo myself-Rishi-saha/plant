@@ -8,13 +8,16 @@ import { AppContext } from 'src/contexts/AppContext'
 import BottomSheet from '@gorhom/bottom-sheet'
 import { Button } from 'src/components/Elements/Button'
 import { Checkbox } from 'src/components/Form/Elements/Checkbox'
-import { FlatList } from 'react-native'
+import { Alert, FlatList } from 'react-native'
 import { FontAwesome5 } from '@expo/vector-icons'
 import { Modal } from 'src/components/Elements/Modal'
 import { PaymentMethodType } from 'src/types/paymentMethod'
 import { StackScreenProps } from '@react-navigation/stack'
 import { SuccessShield } from 'src/assets/svg/SuccessShield'
-import { WalletStackParamList } from 'src/navigators/WalletNavigator/WalletNavigator.types'
+import {
+  EReceiptData,
+  WalletStackParamList,
+} from 'src/navigators/WalletNavigator/WalletNavigator.types'
 import { getPaymentMethods } from 'src/api/paymentMethods'
 import { theme } from 'src/styles/theme'
 import { topUpUserWallet } from 'src/api/balances'
@@ -30,31 +33,70 @@ export const TopUpPaymentMethod = ({
   const [allPaymentMethods, setAllPaymentMethods] = useState<
     PaymentMethodType[] | []
   >([])
+  const [loading, setLoading] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const [successModalIsOpen, setSuccessModalIsOpen] = useState(false)
-  const { user } = useContext(AppContext)
+  const { setModalErrorText } = useContext(AppContext)
   const insets = useSafeAreaInsets()
   const { topUpAmount } = route.params
 
   useEffect(() => {
     const getAllPaymentMethods = async () => {
+      setLoading(true)
       const { data } = await getPaymentMethods()
       setAllPaymentMethods(() => {
-        const newPaymentMethods = data.filter(
+        const newPaymentMethods = (data || []).filter(
           (method) => !method.title.toLowerCase().includes('wallet')
         )
         return newPaymentMethods
       })
+      setLoading(false)
     }
     getAllPaymentMethods()
   }, [])
 
   const handlePurchasingItems = async () => {
+    if (submitting) return
+    setSubmitting(true)
     const { data, error } = await topUpUserWallet({
       amount: topUpAmount,
     })
-    console.log(data, error)
+    setSubmitting(false)
     if (data) {
       setSuccessModalIsOpen(true)
+    } else if (error) {
+      setModalErrorText(
+        `Error topping up your e-wallet. ${error?.message || error?.code || ''}`
+      )
+    }
+  }
+
+  const buildTopUpReceipt = (): EReceiptData => {
+    const now = new Date()
+    const txSeed = String(Date.now()).slice(-8)
+    const formattedDate = `${now.toLocaleDateString('en-US', {
+      month: 'short',
+      day: '2-digit',
+      year: 'numeric',
+    })} | ${now.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    })}`
+
+    return {
+      id: txSeed,
+      transactionId: `PTN${txSeed}`,
+      barcodeDigits: `${txSeed.slice(0, 6)}   ${String(Number(txSeed) + 654321).slice(0, 6)}`,
+      title: 'Top Up Wallet',
+      subtitle: 'Planton E-Wallet',
+      amount: Number(topUpAmount),
+      promoDiscount: 0,
+      total: Number(topUpAmount),
+      paymentMethod: selectedPaymentMethod?.title || 'UPI / Card',
+      date: formattedDate,
+      status: 'Paid',
+      category: 'Top Ups',
     }
   }
 
@@ -68,28 +110,60 @@ export const TopUpPaymentMethod = ({
               Top Up Successful!
             </PaymentMethodsStyled.ModalTitle>
             <Styled.ModalDesc>
-              You have successfully topped up your e-wallet for ₹{Number(topUpAmount).toLocaleString('en-IN')}
+              You have successfully top up e-wallet for ₹
+              {Number(topUpAmount).toLocaleString('en-IN')}
             </Styled.ModalDesc>
           </PaymentMethodsStyled.ModalInfo>
           <PaymentMethodsStyled.ModalButtons>
             <PaymentMethodsStyled.ModalViewOrderButton
               onPress={() => {
+                setSuccessModalIsOpen(false)
+                navigation.navigate('EReceipt', {
+                  receipt: buildTopUpReceipt(),
+                })
+              }}
+            >
+              View E-Receipt
+            </PaymentMethodsStyled.ModalViewOrderButton>
+            <PaymentMethodsStyled.ModalViewReceiptButton
+              variant="secondary"
+              onPress={() => {
+                setSuccessModalIsOpen(false)
                 navigation.navigate('MyWallet')
               }}
             >
-              Return
-            </PaymentMethodsStyled.ModalViewOrderButton>
+              Cancel
+            </PaymentMethodsStyled.ModalViewReceiptButton>
           </PaymentMethodsStyled.ModalButtons>
         </PaymentMethodsStyled.ModalContainer>
       </Modal>
       <FlatList
-        contentContainerStyle={{ gap: 25, padding: 20, paddingBottom: 140 }}
+        contentContainerStyle={{
+          gap: 25,
+          padding: 20,
+          paddingBottom: 140 + insets.bottom,
+        }}
         data={allPaymentMethods}
+        keyExtractor={(item, index) => String(item.id ?? index)}
+        refreshing={Boolean(loading)}
         indicatorStyle="white"
         ListHeaderComponent={() => (
           <PaymentMethodsStyled.Title>
             Select the top up method you want to use.
           </PaymentMethodsStyled.Title>
+        )}
+        ListFooterComponent={() => (
+          <Button
+            variant="secondary"
+            onPress={() =>
+              Alert.alert(
+                'Add New Card',
+                'Manage your saved cards in Profile > Payment.'
+              )
+            }
+          >
+            Add New Card
+          </Button>
         )}
         renderItem={({ item }) => (
           <PaymentMethodsStyled.PaymentMiniCard
@@ -138,7 +212,9 @@ export const TopUpPaymentMethod = ({
               style: { borderRadius: 20 },
               containerStyle: { flex: 1, minWidth: undefined },
             }}
-            disabled={!selectedPaymentMethod?.title}
+            enableShadow={Boolean(selectedPaymentMethod?.title && !submitting)}
+            loading={submitting}
+            disabled={!selectedPaymentMethod?.title || submitting}
             onPress={() => handlePurchasingItems()}
           >
             Continue

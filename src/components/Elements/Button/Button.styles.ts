@@ -18,9 +18,14 @@ export const Container = styled(Shadow)`
 export const StyledTouchableOpacity = styled.TouchableOpacity<{
   loading: boolean
   disabled?: boolean
+  variant?: 'primary' | 'secondary'
 }>`
-  background: ${({ theme, loading, disabled }) =>
-    loading || disabled ? theme.greyscale['800'] : theme.primary['500']};
+  background: ${({ theme, loading, disabled, variant }) =>
+    variant === 'secondary'
+      ? theme.darkColors.dark3
+      : loading || disabled
+      ? theme.greyscale['800']
+      : theme.primary['500']};
   border-radius: 100px;
   display: flex;
   align-items: center;

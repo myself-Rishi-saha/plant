@@ -6,27 +6,26 @@ import {
 } from 'react-native'
 import * as Styled from './Welcome.styles'
 import React, { useEffect, useRef, useState } from 'react'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AuthStackParamList } from 'src/navigators/AuthNavigator/AuthNavigator.types'
-import { Button } from 'src/components/Elements/Button'
 import Carousel from 'react-native-reanimated-carousel'
 import Dots from 'react-native-dots-pagination'
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { StackScreenProps } from '@react-navigation/stack'
 import { StatusBar } from 'expo-status-bar'
 import { theme } from 'src/styles/theme'
 
-const WelcomeCourselScreens = [
+const WelcomeCarouselScreens = [
   {
-    text: 'We provide high quality plants just for you',
+    text: 'We provide high\nquality plants just\nfor you',
     image: require('src/assets/img/WelcomeSlideOne.png'),
   },
   {
-    text: 'Your satisfaction is our number one priority',
+    text: 'Your satisfaction is\nour number one\npriority',
     image: require('src/assets/img/WelcomeSlideTwo.png'),
   },
   {
-    text: "Let's Shop Your Favorite Plants with Planton Now!",
+    text: "Let's Shop Your\nFavorite Plants with\nPlanton Now!",
     image: require('src/assets/img/WelcomeSlideThree.png'),
   },
 ]
@@ -35,10 +34,17 @@ export const Welcome = ({
   navigation,
 }: StackScreenProps<AuthStackParamList, 'Welcome'>) => {
   const WelcomeFadeAnim = useRef(new Animated.Value(1)).current
-  const carouselRef = useRef(null)
+  const carouselRef = useRef<any>(null)
+  const insets = useSafeAreaInsets()
   const { width, height } = Dimensions.get('window')
   const [focusedImage, setFocusedImage] = useState(0)
-  const [WelcomeFadeFinished, setWelcomeFadeFinished] = useState(false)
+  const [welcomeFadeFinished, setWelcomeFadeFinished] = useState(false)
+
+  const carouselHeight = Math.max(
+    height - insets.top - insets.bottom - 140,
+    420
+  )
+  const slideImageHeight = Math.round(carouselHeight * 0.68)
 
   useEffect(() => {
     Animated.timing(WelcomeFadeAnim, {
@@ -56,83 +62,99 @@ export const Welcome = ({
         <Styled.WelcomeContainer
           style={{
             opacity: WelcomeFadeAnim,
-            display: WelcomeFadeFinished ? 'none' : 'flex',
+            display: welcomeFadeFinished ? 'none' : 'flex',
           }}
         >
           <Styled.WelcomeBackgroundContainer>
             <Styled.WelcomeBackground
-              resizeMode="contain"
-              resizeMethod="auto"
+              resizeMode="cover"
               source={require('src/assets/img/WelcomePlant.png')}
             />
           </Styled.WelcomeBackgroundContainer>
           <Styled.WelcomeInfo
             colors={[
               'transparent',
-              '#181a2060',
-              '#181a2084',
-              '#181a20da',
-              '#181a20',
+              'rgba(24, 26, 32, 0.55)',
+              'rgba(24, 26, 32, 0.88)',
+              '#181A20',
             ]}
+            locations={[0, 0.3, 0.65, 1]}
+            style={{ paddingBottom: Math.max(insets.bottom + 32, 48) }}
           >
             <Styled.WelcomeText>Welcome to 👋</Styled.WelcomeText>
-            <Styled.Title>Planton</Styled.Title>
+            <Styled.Title numberOfLines={1} adjustsFontSizeToFit>
+              Planton
+            </Styled.Title>
             <Styled.WelcomeDescription>
               The best plant e-commerce & online store app of the century for
               your needs!
             </Styled.WelcomeDescription>
           </Styled.WelcomeInfo>
         </Styled.WelcomeContainer>
-        <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
-          <Carousel
-            ref={carouselRef}
-            width={width}
-            enabled={false}
-            height={height - 150}
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              flex: 1,
-              paddingTop: 30,
-            }}
-            loop={false}
-            data={WelcomeCourselScreens}
-            scrollAnimationDuration={300}
-            onSnapToItem={(index) => setFocusedImage(index)}
-            renderItem={({
-              item,
-            }: {
-              item: { text: string; image: ImageSourcePropType }
-            }) => (
-              <Styled.WelcomeSlideContainer>
-                <Image
-                  style={{ height: height - 400, width: '100%' }}
-                  resizeMode="cover"
-                  source={item.image}
-                />
-                <Styled.WelcomeSlideText>{item.text}</Styled.WelcomeSlideText>
-                <Dots
-                  activeColor={theme.primary[500]}
-                  passiveColor={theme.darkColors.dark2}
-                  alignDotsOnXAxis
-                  activeDotWidth={32}
-                  active={focusedImage}
-                  length={WelcomeCourselScreens.length}
-                />
-              </Styled.WelcomeSlideContainer>
-            )}
-          />
+
+        <SafeAreaView
+          style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}
+          edges={['top', 'bottom']}
+        >
+          <Styled.CarouselWrapper>
+            <Carousel
+              ref={carouselRef}
+              width={width}
+              enabled={false}
+              height={carouselHeight}
+              loop={false}
+              data={WelcomeCarouselScreens}
+              scrollAnimationDuration={300}
+              onSnapToItem={(index) => setFocusedImage(index)}
+              renderItem={({
+                item,
+              }: {
+                item: { text: string; image: ImageSourcePropType }
+              }) => (
+                <Styled.WelcomeSlideContainer>
+                  <Image
+                    style={{ height: slideImageHeight, width: '100%' }}
+                    resizeMode="cover"
+                    source={item.image}
+                  />
+                  <Styled.SlideTextContainer>
+                    <Styled.WelcomeSlideText numberOfLines={3}>
+                      {item.text}
+                    </Styled.WelcomeSlideText>
+                  </Styled.SlideTextContainer>
+                </Styled.WelcomeSlideContainer>
+              )}
+            />
+          </Styled.CarouselWrapper>
+
+          <Styled.DotsContainer>
+            <Dots
+              activeColor={theme.primary[500]}
+              passiveColor={theme.darkColors.dark3}
+              alignDotsOnXAxis
+              activeDotWidth={32}
+              activeDotHeight={8}
+              passiveDotWidth={8}
+              passiveDotHeight={8}
+              marginHorizontal={3}
+              paddingVertical={0}
+              active={focusedImage}
+              length={WelcomeCarouselScreens.length}
+            />
+          </Styled.DotsContainer>
+
           <Styled.ButtonContainer>
             <Styled.StyledButton
               onPress={() =>
-                focusedImage !== 2
+                focusedImage !== WelcomeCarouselScreens.length - 1
                   ? carouselRef?.current?.next()
                   : navigation.navigate('AuthMethod')
               }
               enableShadow
             >
-              Next
+              {focusedImage === WelcomeCarouselScreens.length - 1
+                ? 'Get Started'
+                : 'Next'}
             </Styled.StyledButton>
           </Styled.ButtonContainer>
         </SafeAreaView>

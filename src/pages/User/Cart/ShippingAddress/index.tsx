@@ -32,7 +32,7 @@ export const ShippingAddress = ({
   const [selectedShippingAddress, setSelectedShippingAddress] =
     useState<ShippingAddressType | null>(null)
 
-  const { setLoading } = useContext(AppContext)
+  const { setLoading, loading } = useContext(AppContext)
   const insets = useSafeAreaInsets()
 
   const Params = route.params
@@ -56,8 +56,13 @@ export const ShippingAddress = ({
   return (
     <>
       <FlatList
-        contentContainerStyle={{ padding: 20, gap: 30, paddingBottom: 140 }}
+        contentContainerStyle={{
+          padding: 20,
+          gap: 30,
+          paddingBottom: 140 + insets.bottom,
+        }}
         data={shippingAddresses}
+        refreshing={Boolean(loading)}
         keyExtractor={(item, index) => String(item.id ?? index)}
         renderItem={({ item }: { item: ShippingAddressType }) => (
           <MiniCard onPress={() => setSelectedShippingAddress(item)}>

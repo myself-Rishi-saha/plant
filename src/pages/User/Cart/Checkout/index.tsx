@@ -1,7 +1,7 @@
 import * as CartStyles from '../Cart.styles'
 import * as Styled from './Checkout.styles'
 
-import { FlatList, View } from 'react-native'
+import { Alert, Animated, Easing, FlatList, TouchableOpacity } from 'react-native'
 import React, {
   useCallback,
   useContext,
@@ -11,19 +11,20 @@ import React, {
   useState,
 } from 'react'
 
-import { Animated } from 'react-native'
 import { AppContext } from 'src/contexts/AppContext'
 import { Arrow } from 'src/assets/svg/Arrow'
 import { BoldArrow } from 'src/assets/svg/BoldArrow'
 import BottomSheet from '@gorhom/bottom-sheet'
 import { Button } from 'src/components/Elements/Button'
-import { CartStackParamList } from 'src/navigators/CartNavigator/CartNavigator.types'
-import { Easing } from 'react-native'
+import {
+  CartStackParamList,
+  PromoOfferType,
+} from 'src/navigators/CartNavigator/CartNavigator.types'
 import { EditPen } from 'src/assets/svg/EditPen'
-import { Ionicons } from '@expo/vector-icons'
-import { MaterialCommunityIcons } from '@expo/vector-icons'
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { MiniCard } from 'src/components/Elements/MiniCard'
 import { MiniProduct } from 'src/components/Elements/MiniProduct'
+import { PLANTON_PROMOS } from '../AddPromo'
 import { Shadow } from 'react-native-shadow-2'
 import { ShippingAddressType } from 'src/types/shippingAddress'
 import { ShippingTypeType } from 'src/types/shippingTypes'
@@ -47,6 +48,10 @@ export const Checkout = ({
     useState<ShippingAddressType | null>(null)
   const [selectedShippingType, setSelectedShippingType] =
     useState<ShippingTypeType | null>(null)
+  const [selectedPromo, setSelectedPromo] = useState<PromoOfferType | null>(
+    null
+  )
+  const [promoCodeInput, setPromoCodeInput] = useState('')
   const slideInAnim = useRef(new Animated.Value(-200)).current
   const { setModalErrorText } = useContext(AppContext)
   const Params = route.params
@@ -61,19 +66,41 @@ export const Checkout = ({
   }, [slideInAnim])
 
   const totalCost = useMemo(() => {
-    if (cartProducts?.length === 0) return
+    if (cartProducts?.length === 0) return 0
     let newTotalCost = 0
-    cartProducts.map((product: productWithQuantityType) => {
+    cartProducts.forEach((product: productWithQuantityType) => {
       newTotalCost += product.quantity * product.price
     })
     return newTotalCost
   }, [cartProducts])
 
+  const promoDiscount = useMemo(() => {
+    if (!selectedPromo || !totalCost) return 0
+    const raw = Math.round((totalCost * selectedPromo.discountPercent) / 100)
+    return selectedPromo.maxDiscount
+      ? Math.min(raw, selectedPromo.maxDiscount)
+      : raw
+  }, [selectedPromo, totalCost])
+
+  const calculateEtaDate = (eta?: string | null) => {
+    if (!eta) return ''
+    const days = eta.split('-')
+    const todaysDate = new Date()
+    const todaysMonth = todaysDate.toLocaleString('en-US', { month: 'short' })
+    return `Estimated Arrival, ${todaysMonth} ${
+      todaysDate.getDate() + Number(days[0] || 0)
+    }-${todaysDate.getDate() + Number(days[1] || 0)}`
+  }
+
   useEffect(() => {
     if (Params?.ShippingAddress)
       setSelectedShippingAddress(Params?.ShippingAddress)
     if (Params?.ShippingType) setSelectedShippingType(Params?.ShippingType)
-  }, [Params?.ShippingAddress, Params?.ShippingType])
+    if (Params?.Promo !== undefined) {
+      setSelectedPromo(Params.Promo)
+      setPromoCodeInput('')
+    }
+  }, [Params?.ShippingAddress, Params?.ShippingType, Params?.Promo])
 
   useEffect(() => {
     if (!loading) return
@@ -125,6 +152,28 @@ export const Checkout = ({
     console.log('getting')
   }, [])
 
+  const handlePromoCodeSubmit = () => {
+    const trimmed = promoCodeInput.trim().toLowerCase()
+    if (!trimmed) {
+      navigation.navigate('AddPromo', { selectedPromo })
+      return
+    }
+    const matched = PLANTON_PROMOS.find(
+      (promo) =>
+        promo.code.toLowerCase() === trimmed ||
+        promo.title.toLowerCase() === trimmed
+    )
+    if (matched) {
+      setSelectedPromo(matched)
+      setPromoCodeInput('')
+    } else {
+      Alert.alert(
+        'Invalid Promo Code',
+        'Tap the + button to choose from available Planton promo offers.'
+      )
+    }
+  }
+
   return (
     <Styled.Container>
       <CartStyles.UpdatingProducts
@@ -155,8 +204,11 @@ export const Checkout = ({
           paddingBottom: 120 + insets.bottom,
         }}
         style={{ width: '100%' }}
+        refreshing={Boolean(loading)}
+        onRefresh={getCartProducts}
+        keyExtractor={(item) => String(item.id)}
         ListFooterComponentStyle={{ gap: 24 }}
-        ListHeaderComponent={() => (
+        ListHeaderComponent={
           <>
             <Styled.CheckoutTitle>Shipping Address</Styled.CheckoutTitle>
             <MiniCard
@@ -196,7 +248,7 @@ export const Checkout = ({
             </MiniCard>
             <Styled.CheckoutTitle>Order List</Styled.CheckoutTitle>
           </>
-        )}
+        }
         data={cartProducts}
         renderItem={({ item }) => (
           <MiniProduct
@@ -206,7 +258,7 @@ export const Checkout = ({
             disableDelete
           />
         )}
-        ListFooterComponent={() => (
+        ListFooterComponent={
           <>
             <Styled.Line />
             <Styled.CheckoutTitle>Choose Shipping</Styled.CheckoutTitle>
@@ -217,17 +269,92 @@ export const Checkout = ({
                 })
               }
             >
-              <MaterialCommunityIcons
-                name={(selectedShippingType?.icon_name as any) || 'truck'}
-                size={24}
-                color={theme.primary[500]}
-              />
-              <Styled.ChooseShippingText>
-                {selectedShippingType?.title || 'Choose Shipping Type'}{' '}
-              </Styled.ChooseShippingText>
-              <Arrow rotation={180} />
+              {selectedShippingType?.title ? (
+                <>
+                  <Shadow
+                    style={{ borderRadius: 22 }}
+                    distance={6}
+                    startColor={`${theme.primary[500]}20`}
+                    endColor={`${theme.primary[500]}20`}
+                  >
+                    <Styled.ShippingSelectedIcon>
+                      <MaterialCommunityIcons
+                        name={(selectedShippingType?.icon_name as any) || 'truck'}
+                        size={22}
+                        color={theme.other.white}
+                      />
+                    </Styled.ShippingSelectedIcon>
+                  </Shadow>
+                  <Styled.ShippingSelectedInfo>
+                    <Styled.ChooseShippingText>
+                      {selectedShippingType.title}
+                    </Styled.ChooseShippingText>
+                    <Styled.ShippingSelectedEta>
+                      {calculateEtaDate(
+                        selectedShippingType.estimated_arrival_time
+                      )}
+                    </Styled.ShippingSelectedEta>
+                  </Styled.ShippingSelectedInfo>
+                  <Styled.ShippingSelectedPrice>
+                    ₹{selectedShippingType.price?.toLocaleString('en-IN')}
+                  </Styled.ShippingSelectedPrice>
+                  <EditPen />
+                </>
+              ) : (
+                <>
+                  <MaterialCommunityIcons
+                    name="truck"
+                    size={24}
+                    color={theme.primary[500]}
+                  />
+                  <Styled.ChooseShippingText>
+                    Choose Shipping Type
+                  </Styled.ChooseShippingText>
+                  <Arrow rotation={180} />
+                </>
+              )}
             </Styled.ChooseShippingButton>
             <Styled.Line />
+            <Styled.CheckoutTitle>Promo Code</Styled.CheckoutTitle>
+            <Styled.PromoRow>
+              {selectedPromo ? (
+                <Styled.PromoAppliedBadge>
+                  <Styled.PromoAppliedText>
+                    {selectedPromo.title}
+                  </Styled.PromoAppliedText>
+                  <TouchableOpacity
+                    onPress={() => setSelectedPromo(null)}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  >
+                    <Ionicons
+                      name="close"
+                      size={18}
+                      color={theme.other.white}
+                    />
+                  </TouchableOpacity>
+                </Styled.PromoAppliedBadge>
+              ) : (
+                <Styled.PromoInputWrap>
+                  <Styled.PromoInput
+                    value={promoCodeInput}
+                    onChangeText={setPromoCodeInput}
+                    onSubmitEditing={handlePromoCodeSubmit}
+                    placeholder="Enter Promo Code"
+                    placeholderTextColor={theme.greyscale[500]}
+                    returnKeyType="done"
+                  />
+                </Styled.PromoInputWrap>
+              )}
+              <Styled.PromoAddButton
+                onPress={() =>
+                  navigation.navigate('AddPromo', { selectedPromo })
+                }
+              >
+                <Styled.PromoAddInner>
+                  <Ionicons name="add" size={22} color={theme.other.white} />
+                </Styled.PromoAddInner>
+              </Styled.PromoAddButton>
+            </Styled.PromoRow>
             <Styled.TotalAmountContainer>
               <Styled.TotalAmountRow>
                 <Styled.TotalAmountTitle>Amount</Styled.TotalAmountTitle>
@@ -238,25 +365,37 @@ export const Checkout = ({
               <Styled.TotalAmountRow>
                 <Styled.TotalAmountTitle>Shipping</Styled.TotalAmountTitle>
                 <Styled.TotalAmountValue>
-                  {selectedShippingType?.price
-                    ? `₹${selectedShippingType?.price?.toLocaleString('en-IN')}`
+                  {selectedShippingType?.price !== undefined &&
+                  selectedShippingType?.price !== null
+                    ? `₹${selectedShippingType.price.toLocaleString('en-IN')}`
                     : `-`}
                 </Styled.TotalAmountValue>
               </Styled.TotalAmountRow>
+              {selectedPromo && (
+                <Styled.TotalAmountRow>
+                  <Styled.TotalAmountTitle>Promo</Styled.TotalAmountTitle>
+                  <Styled.PromoDiscountValue>
+                    - ₹{promoDiscount.toLocaleString('en-IN')}
+                  </Styled.PromoDiscountValue>
+                </Styled.TotalAmountRow>
+              )}
               <Styled.Line />
               <Styled.TotalAmountRow>
                 <Styled.TotalAmountTitle>Total</Styled.TotalAmountTitle>
                 <Styled.TotalAmountValue>
-                  {selectedShippingType?.price && totalCost
-                    ? `₹${(
-                        selectedShippingType?.price + totalCost
+                  {selectedShippingType?.price !== undefined &&
+                  selectedShippingType?.price !== null &&
+                  totalCost
+                    ? `₹${Math.max(
+                        0,
+                        selectedShippingType.price + totalCost - promoDiscount
                       ).toLocaleString('en-IN')}`
                     : `-`}
                 </Styled.TotalAmountValue>
               </Styled.TotalAmountRow>
             </Styled.TotalAmountContainer>
           </>
-        )}
+        }
       />
       <BottomSheet
         backgroundStyle={{
@@ -291,7 +430,19 @@ export const Checkout = ({
               !selectedShippingAddress ||
               !selectedShippingType
             }
-            onPress={() => navigation.navigate('PaymentMethods')}
+            onPress={() =>
+              navigation.navigate('PaymentMethods', {
+                amount: totalCost,
+                shipping: selectedShippingType?.price ?? 0,
+                promoTitle: selectedPromo?.title,
+                promoDiscount,
+                total: Math.max(
+                  0,
+                  totalCost + (selectedShippingType?.price ?? 0) - promoDiscount
+                ),
+                items: cartProducts,
+              })
+            }
           >
             Continue to Payment
             <Styled.CheckoutBoldArrow>

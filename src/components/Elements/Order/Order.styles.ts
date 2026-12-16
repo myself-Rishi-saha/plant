@@ -39,7 +39,7 @@ export const OrderStatus = styled.Text`
 
 export const OrderQuantity = styled.Text`
   ${ParagraphS}
-  color: ${({ theme }) => theme.other.white}
+  color: ${({ theme }) => theme.greyscale[400]};
 `
 
 export const OrderProductName = styled.Text`

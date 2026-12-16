@@ -1,5 +1,6 @@
 import { AllTransactions } from 'src/pages/User/Wallet/AllTransactions'
 import { ChooseAmount } from 'src/pages/User/Wallet/ChooseAmount'
+import { EReceipt } from 'src/pages/User/Wallet/EReceipt'
 import { HeaderActions } from 'src/components/Elements/HeaderActions'
 import { Logo } from 'src/assets/svg/Leaf'
 import React from 'react'
@@ -11,7 +12,7 @@ import { defaultStackScreenOptions } from 'src/constants/stackScreenOptions'
 import { useHideTab } from 'src/hooks/useHideTab'
 
 const { Navigator, Screen } = createStackNavigator<WalletStackParamList>()
-const routesWithoutTabs = ['ChooseAmount', 'TopUpPaymentMethod']
+const routesWithoutTabs = ['ChooseAmount', 'TopUpPaymentMethod', 'EReceipt']
 const WalletNavigator = () => {
   useHideTab({ routesToHideTab: routesWithoutTabs })
   return (
@@ -53,6 +54,13 @@ const WalletNavigator = () => {
         }}
         name="AllTransactions"
         component={AllTransactions}
+      />
+      <Screen
+        options={{
+          title: 'E-Receipt',
+        }}
+        name="EReceipt"
+        component={EReceipt}
       />
     </Navigator>
   )

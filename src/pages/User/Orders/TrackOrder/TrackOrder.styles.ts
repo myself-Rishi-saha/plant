@@ -9,18 +9,20 @@ import { Checkbox } from 'src/components/Form/Elements/Checkbox'
 import styled from 'styled-components/native'
 
 export const OrderStatusAddress = styled.Text`
-  color: ${({ theme }) => theme.greyscale[300]};
+  color: ${({ theme }) => theme.greyscale[500]};
   ${ParagraphM}
 `
 
 export const OrderStatusTime = styled.Text`
-  color: ${({ theme }) => theme.greyscale[300]};
+  color: ${({ theme }) => theme.greyscale[500]};
   ${ParagraphS}
 `
 
 export const OrderStatusName = styled.Text`
   ${HeadingSix}
-  color: ${({ theme }) => theme.other.white}
+  color: ${({ theme }) => theme.other.white};
+  flex: 1;
+  margin-right: 8px;
 `
 
 export const OrderStatusTop = styled.View`
@@ -104,8 +106,8 @@ export const StatusLine = styled.View<{ selected: boolean }>`
 `
 
 export const StatusCheckbox = styled(Checkbox)`
-  width: 12.5;
-  height: 20;
+  width: 20px;
+  height: 20px;
 `
 
 export const StatusItem = styled.View`

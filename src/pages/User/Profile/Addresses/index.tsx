@@ -1,20 +1,20 @@
 import * as ChooseShippingStyled from '../../Cart/ShippingAddress/ShippingAddress.styles'
 
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect } from 'react'
+import { FlatList, View } from 'react-native'
 
-import { Button } from 'src/components/Elements/Button'
-import { EditPen } from 'src/assets/svg/EditPen'
-import { FlatList } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { MiniCard } from 'src/components/Elements/MiniCard'
-import { ProfileStackParamList } from 'src/navigators/ProfileNavigator/ProfileNavigator.types'
-import { Shadow } from 'react-native-shadow-2'
-import { ShippingAddressType } from 'src/types/shippingAddress'
+import { useFocusEffect } from '@react-navigation/native'
 import { StackScreenProps } from '@react-navigation/stack'
-import { getShippingAddresses } from 'src/api/shippingAddresses'
-import { theme } from 'src/styles/theme'
-import { usePagination } from 'src/hooks/usePagination'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Shadow } from 'react-native-shadow-2'
+import { getShippingAddresses } from 'src/api/shippingAddresses'
+import { EditPen } from 'src/assets/svg/EditPen'
+import { Button } from 'src/components/Elements/Button'
+import { MiniCard } from 'src/components/Elements/MiniCard'
+import { usePagination } from 'src/hooks/usePagination'
+import { ProfileStackParamList } from 'src/navigators/ProfileNavigator/ProfileNavigator.types'
+import { theme } from 'src/styles/theme'
 
 export const Addresses = ({
   navigation,
@@ -27,58 +27,70 @@ export const Addresses = ({
     fetchData()
   }, [])
 
+  useFocusEffect(
+    useCallback(() => {
+      onPageRefresh()
+    }, [])
+  )
+
   return (
-    <FlatList
-      refreshing={Boolean(loading)}
-      contentContainerStyle={{
-        padding: 20,
-        paddingBottom: 24 + insets.bottom,
-        gap: 30,
-        flexGrow: 1,
-      }}
-      data={data}
-      onRefresh={() => onPageRefresh()}
-      onEndReached={() => nextPage()}
-      onEndReachedThreshold={0.1}
-      renderItem={({ item }) => (
-        <MiniCard
-          onPress={() =>
-            navigation.navigate('EditAddress', { id: item.id, type: 'edit' })
-          }
-        >
-          <Shadow
-            style={{ borderRadius: 20 }}
-            distance={6}
-            startColor={`${theme.primary[500]}20`}
-            endColor={`${theme.primary[500]}20`}
+    <View style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}>
+      <FlatList
+        refreshing={Boolean(loading)}
+        contentContainerStyle={{
+          padding: 24,
+          paddingBottom: 24,
+          gap: 24,
+          flexGrow: 1,
+        }}
+        data={data}
+        keyExtractor={(item, index) => `${item?.id ?? index}`}
+        onRefresh={() => onPageRefresh()}
+        onEndReached={() => nextPage()}
+        onEndReachedThreshold={0.1}
+        renderItem={({ item }) => (
+          <MiniCard
+            onPress={() =>
+              navigation.navigate('EditAddress', { id: item.id, type: 'edit' })
+            }
           >
-            <ChooseShippingStyled.ShippingInfoIcon>
-              <Ionicons name="ios-location-sharp" size={20} color="white" />
-            </ChooseShippingStyled.ShippingInfoIcon>
-          </Shadow>
-          <ChooseShippingStyled.ShippingInfo>
-            <ChooseShippingStyled.ShippingInfoTitle>
-              {item?.title}
-            </ChooseShippingStyled.ShippingInfoTitle>
-            <ChooseShippingStyled.ShippingInfoAddress>
-              {item.address}
-            </ChooseShippingStyled.ShippingInfoAddress>
-          </ChooseShippingStyled.ShippingInfo>
-          <EditPen />
-        </MiniCard>
-      )}
-      ListFooterComponentStyle={{
-        flex: 1,
-        alignItems: 'flex-end',
-        justifyContent: 'flex-end',
-      }}
-      ListFooterComponent={
+            <Shadow
+              style={{ borderRadius: 20 }}
+              distance={6}
+              startColor={`${theme.primary[500]}20`}
+              endColor={`${theme.primary[500]}20`}
+            >
+              <ChooseShippingStyled.ShippingInfoIcon>
+                <Ionicons name="location-sharp" size={20} color="white" />
+              </ChooseShippingStyled.ShippingInfoIcon>
+            </Shadow>
+            <ChooseShippingStyled.ShippingInfo>
+              <ChooseShippingStyled.ShippingInfoTitle>
+                {item?.title}
+              </ChooseShippingStyled.ShippingInfoTitle>
+              <ChooseShippingStyled.ShippingInfoAddress>
+                {item.address}
+              </ChooseShippingStyled.ShippingInfoAddress>
+            </ChooseShippingStyled.ShippingInfo>
+            <EditPen />
+          </MiniCard>
+        )}
+      />
+      <View
+        style={{
+          paddingHorizontal: 24,
+          paddingTop: 12,
+          paddingBottom: Math.max(insets.bottom, 20),
+          backgroundColor: theme.darkColors.dark1,
+        }}
+      >
         <Button
+          enableShadow
           onPress={() => navigation.navigate('EditAddress', { type: 'add' })}
         >
           Add New Address
         </Button>
-      }
-    />
+      </View>
+    </View>
   )
 }

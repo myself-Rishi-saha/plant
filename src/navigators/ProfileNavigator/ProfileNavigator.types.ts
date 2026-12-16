@@ -6,9 +6,14 @@ export type ProfileStackParamList = {
     id?: number
     type: 'add' | 'edit'
   }
+  NotificationSettings: undefined
   Notifications: undefined
   Payments: undefined
+  AddNewCard: undefined
   Security: undefined
+  Language: undefined
   PrivacyPolicy: undefined
   HelpCenter: undefined
+  InviteFriends: undefined
+  CustomerService: undefined
 }

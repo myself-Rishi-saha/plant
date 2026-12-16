@@ -5,6 +5,25 @@ import React from 'react'
 import { TransactionType } from 'src/types/transactions'
 import { theme } from 'src/styles/theme'
 
+interface Props extends TransactionType {
+  onPress?: () => void
+}
+
+export const formatTransactionDate = (createdAt?: string | null) => {
+  if (!createdAt) return ''
+  const d = new Date(createdAt)
+  const datePart = d.toLocaleDateString('en-US', {
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+  })
+  const timePart = d.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+  return `${datePart} | ${timePart}`
+}
+
 export const Transaction = ({
   id,
   created_at,
@@ -12,24 +31,29 @@ export const Transaction = ({
   amount,
   name,
   type,
-}: TransactionType) => {
+  onPress,
+}: Props) => {
   return (
-    <Styled.Container>
+    <Styled.Container activeOpacity={0.75} onPress={onPress} disabled={!onPress}>
       <Styled.TransactionIcon type={type}>
-        <MaterialCommunityIcons name={icon as any} size={30} color="white" />
+        <MaterialCommunityIcons
+          name={(icon as any) || (type === 'Top Ups' ? 'wallet' : 'sprout')}
+          size={28}
+          color="white"
+        />
       </Styled.TransactionIcon>
       <Styled.TransactionInfo>
         <Styled.TransactionInfoTop>
-          <Styled.TransactionName>
+          <Styled.TransactionName numberOfLines={1}>
             {name === 'Order' ? `Order #${id}` : name}
           </Styled.TransactionName>
-          <Styled.TransactionPrice>₹{amount?.toLocaleString('en-IN')}</Styled.TransactionPrice>
+          <Styled.TransactionPrice>
+            ₹{amount?.toLocaleString('en-IN')}
+          </Styled.TransactionPrice>
         </Styled.TransactionInfoTop>
         <Styled.TransactionInfoBottom>
           <Styled.TransactionDate>
-            {`${new Date(created_at)?.toDateString()} | ${
-              new Date(created_at)?.toTimeString()?.split(' ')?.[0]
-            }`}
+            {formatTransactionDate(created_at)}
           </Styled.TransactionDate>
           <Styled.TransactionType>{type}</Styled.TransactionType>
           {type === 'Top Ups' ? (

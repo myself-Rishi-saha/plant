@@ -1,7 +1,5 @@
 import { HeadingFive, ParagraphL } from 'src/styles/utils/typography'
 
-import { Input } from 'src/components/Form/Elements/Inputs/Input'
-import { SearchInput } from 'src/components/Form/Elements/Inputs'
 import styled from 'styled-components/native'
 
 export const HideOnTrue = styled.View<{ hide?: boolean }>`
@@ -16,7 +14,7 @@ export const TagsContainer = styled.View`
 
 export const MostPopularTitle = styled.Text`
   ${HeadingFive}
-  color: ${({ theme }) => theme.other.white}
+  color: ${({ theme }) => theme.other.white};
 `
 
 export const MostPopularHeader = styled.View`
@@ -24,24 +22,24 @@ export const MostPopularHeader = styled.View`
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  padding-top: 24px;
   padding: 24px 24px 0px 24px;
 `
 
 export const MostPopularContainer = styled.View`
   display: flex;
-  gap: 24px;
+  gap: 20px;
   padding-bottom: 24px;
 `
 
 export const GreenButton = styled.Text`
   color: ${({ theme }) => theme.primary[500]};
   ${ParagraphL}
+  font-weight: 700;
 `
 
 export const SpecialOffersTitle = styled.Text`
   ${HeadingFive}
-  color: ${({ theme }) => theme.other.white}
+  color: ${({ theme }) => theme.other.white};
 `
 
 export const SpecialOffersHeader = styled.View`
@@ -54,40 +52,50 @@ export const SpecialOffersHeader = styled.View`
 
 export const SpecialOffersContainer = styled.View`
   display: flex;
-  gap: 24px;
-  padding-top: 20px;
+  gap: 20px;
+  padding-top: 12px;
 `
 
 export const SearchContainer = styled.View`
-  height: 96px;
-  padding: 24px 24px 0px 24px;
+  padding: 16px 24px 12px 24px;
+  background-color: ${({ theme }) => theme.darkColors.dark1};
 `
 
 export const WelcomeText = styled.Text`
-  color: ${({ theme }) => theme.other.white};
+  color: ${({ theme }) => theme.greyscale[300]};
   ${ParagraphL}
-  font-weight: 300;
+  font-weight: 400;
 `
 
 export const Username = styled.Text`
   color: ${({ theme }) => theme.other.white};
   ${HeadingFive};
+  font-weight: 700;
 `
 
 export const ProfilePicture = styled.Image`
-  height: 47px;
-  width: 47px;
+  height: 48px;
+  width: 48px;
+  border-radius: 24px;
 `
 
 export const UserInfo = styled.View`
   display: flex;
+  gap: 2px;
   margin-right: auto;
 `
 
-export const HomeHeader = styled.View`
-  min-height: 61px;
+export const HeaderActionsRow = styled.View`
   display: flex;
-  gap: 16px;
+  flex-direction: row;
+  align-items: center;
+  gap: 18px;
+`
+
+export const HomeHeader = styled.View`
+  min-height: 64px;
+  display: flex;
+  gap: 14px;
   flex-direction: row;
   align-items: center;
   padding: 12px 24px 8px 24px;
@@ -97,4 +105,5 @@ export const HomeHeader = styled.View`
 export const Container = styled.View`
   display: flex;
   flex: 1;
+  background-color: ${({ theme }) => theme.darkColors.dark1};
 `

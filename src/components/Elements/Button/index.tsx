@@ -14,6 +14,7 @@ interface Props extends TouchableOpacityProps {
   enableShadow?: boolean
   shadowColor?: string
   shadowProps?: ShadowProps
+  variant?: 'primary' | 'secondary'
 }
 
 export const Button = ({
@@ -23,6 +24,7 @@ export const Button = ({
   enableShadow,
   shadowColor,
   shadowProps,
+  variant = 'primary',
   ...props
 }: Props) => {
   return enableShadow ? (
@@ -33,7 +35,11 @@ export const Button = ({
       disabled={!enableShadow}
       {...shadowProps}
     >
-      <Styled.StyledTouchableOpacity loading={loading} {...props}>
+      <Styled.StyledTouchableOpacity
+        loading={loading}
+        variant={variant}
+        {...props}
+      >
         {loading ? (
           <View style={{ height: 50, width: 50 }}>
             <Loading />
@@ -44,7 +50,11 @@ export const Button = ({
       </Styled.StyledTouchableOpacity>
     </Styled.Container>
   ) : (
-    <Styled.StyledTouchableOpacity loading={loading} {...props}>
+    <Styled.StyledTouchableOpacity
+      loading={loading}
+      variant={variant}
+      {...props}
+    >
       {loading ? (
         <View style={{ height: 50, width: 50 }}>
           <Loading />

@@ -13,6 +13,7 @@ import styled from 'styled-components/native'
 export const PurchaseText = styled.Text`
   color: ${({ theme }) => theme.other.white};
   ${ParagraphL}
+  font-weight: 700;
 `
 
 export const ButtonContent = styled.View`
@@ -20,7 +21,7 @@ export const ButtonContent = styled.View`
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 12px;
 `
 
 export const PriceValue = styled.Text`
@@ -29,20 +30,24 @@ export const PriceValue = styled.Text`
 `
 
 export const PriceTitle = styled.Text`
-  color: ${({ theme }) => theme.other.white};
+  color: ${({ theme }) => theme.greyscale[500]};
   ${ParagraphS}
+  font-weight: 500;
 `
 
-export const PriceContainer = styled.View``
+export const PriceContainer = styled.View`
+  gap: 4px;
+  min-width: 96px;
+`
 
 export const PurchaseContainer = styled.View`
   display: flex;
   flex-direction: row;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
-  gap: 32px;
-  padding-top: 16px;
-  margin-top: 8px;
+  gap: 24px;
+  padding: 16px 24px 16px 24px;
+  background-color: ${({ theme }) => theme.darkColors.dark1};
   border-top-width: 1px;
   border-top-color: ${({ theme }) => theme.darkColors.dark3};
 `
@@ -54,12 +59,13 @@ export const QuantityContainer = styled.View`
   align-items: center;
   border-bottom-width: 1px;
   border-bottom-color: ${({ theme }) => theme.darkColors.dark3};
-  padding-bottom: 24px;
+  padding: 8px 0px 24px 0px;
 `
 
 export const Description = styled.Text`
   ${ParagraphM}
-  color: ${({ theme }) => theme.other.white};
+  color: ${({ theme }) => theme.greyscale[300]};
+  line-height: 20px;
 `
 
 export const InfoTitle = styled.Text`
@@ -68,15 +74,19 @@ export const InfoTitle = styled.Text`
 `
 
 export const ReviewText = styled.Text`
-  color: ${({ theme }) => theme.other.white};
+  ${ParagraphM}
+  color: ${({ theme }) => theme.greyscale[300]};
+  font-weight: 600;
 `
 
 export const AmountSoldText = styled.Text`
   color: ${({ theme }) => theme.primary[500]};
   ${ParagraphXS}
-  background-color: ${({ theme }) => `${theme.primary[500]}10`};
-  padding: 6px 12px;
+  font-weight: 600;
+  background-color: rgba(1, 183, 99, 0.12);
+  padding: 6px 10px;
   border-radius: 6px;
+  overflow: hidden;
 `
 
 export const InfoBottomBar = styled.View`
@@ -109,12 +119,12 @@ export const ProductInfoContainer = styled.View`
   display: flex;
   width: 100%;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 `
 
 export const DotsContainer = styled.View`
   position: absolute;
-  bottom: 8px;
+  bottom: 12px;
   display: flex;
   align-items: center;
   width: 100%;

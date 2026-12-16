@@ -8,7 +8,9 @@ import styled from 'styled-components/native'
 
 export const NoOrdersDesc = styled.Text`
   ${ParagraphL}
-  color: ${({ theme }) => theme.other.white}
+  color: ${({ theme }) => theme.greyscale[400]};
+  text-align: center;
+  padding: 0px 24px;
 `
 
 export const NoOrdersTitle = styled.Text`

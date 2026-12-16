@@ -16,7 +16,7 @@ export const Price = styled.Text<{ size: string }>`
 
 export const AmountSoldText = styled.Text<{ size: string }>`
   ${ParagraphXS}
-
+  background-color: rgba(1, 183, 99, 0.08);
   color: ${({ theme }) => theme.primary[500]};
   border: 1px solid ${({ theme }) => theme.primary[500]};
   padding: 3px 10px;

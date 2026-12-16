@@ -8,6 +8,7 @@ import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/typ
 import { deleteCartProduct } from 'src/api/cart'
 import { productWithQuantityType } from 'src/types/product'
 import { theme } from 'src/styles/theme'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 interface Props {
   sheetRef: React.RefObject<BottomSheetModalMethods>
@@ -24,6 +25,7 @@ export const RemoveItemSheet = ({
   selectedProduct,
   refreshProducts,
 }: Props) => {
+  const insets = useSafeAreaInsets()
   const { setModalErrorText } = useContext(AppContext)
   const handleProductRemoval = async () => {
     if (!selectedProduct?.id) return
@@ -53,13 +55,17 @@ export const RemoveItemSheet = ({
           disappearsOnIndex={-1}
         />
       )}
+      handleIndicatorStyle={{
+        backgroundColor: theme.darkColors.dark3,
+        width: 38,
+      }}
       backgroundStyle={{
         backgroundColor: theme.darkColors.dark2,
         borderRadius: 40,
       }}
-      snapPoints={[428]}
+      snapPoints={[428 + insets.bottom]}
     >
-      <Styled.Container>
+      <Styled.Container style={{ paddingBottom: 24 + insets.bottom }}>
         <Styled.Title>Remove From Cart?</Styled.Title>
         <Styled.StyledMiniProduct
           disableDelete
@@ -69,7 +75,10 @@ export const RemoveItemSheet = ({
           initialQuantity={selectedProduct?.quantity}
         />
         <Styled.Actions>
-          <Styled.CancelButton onPress={() => closeRemoveItemSheet()}>
+          <Styled.CancelButton
+            variant="secondary"
+            onPress={() => closeRemoveItemSheet()}
+          >
             Cancel
           </Styled.CancelButton>
           <Styled.AcceptButton onPress={() => handleProductRemoval()}>

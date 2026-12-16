@@ -1,41 +1,43 @@
-import { HeadingOne, ParagraphM } from 'src/styles/utils/typography'
+import { ParagraphL, ParagraphM } from 'src/styles/utils/typography'
 
 import { ChoiceSplit } from 'src/components/Elements/ChoiceSplit'
 import { WindowWithSmoke } from 'src/assets/svg/WindowWithSmoke'
 import styled from 'styled-components/native'
 
 export const SignupButtonText = styled.Text`
-  font-weight: 400;
+  font-weight: 600;
   ${ParagraphM}
   color: ${({ theme }) => theme.primary[500]};
-
-  padding-top: 10px;
 `
 
 export const SignupButton = styled.TouchableOpacity<{ disabled?: boolean }>``
 
 export const SignupText = styled.Text`
-  padding-top: 10px;
-  color: white;
+  ${ParagraphM}
+  color: ${({ theme }) => theme.greyscale[500]};
 `
 
 export const SignupWrap = styled.View`
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-direction: row;
   gap: 8px;
-  padding-top: 20px;
-  padding-bottom: 10px;
+  padding-top: 24px;
+  padding-bottom: 8px;
 `
 
-export const StyledChoiceSplit = styled(ChoiceSplit)`
-  padding: 34px 0px;
+export const DividerWrap = styled.View`
+  width: 100%;
+  padding: 24px 0px;
 `
+
+export const StyledChoiceSplit = styled(ChoiceSplit)``
 
 export const SocialLoginText = styled.Text`
   font-weight: 600;
-  ${ParagraphM}
-  color: ${({ theme }) => theme.greyscale[50]};
+  ${ParagraphL}
+  color: ${({ theme }) => theme.other.white};
 `
 
 export const SocialLoginButton = styled.TouchableOpacity<{
@@ -43,13 +45,13 @@ export const SocialLoginButton = styled.TouchableOpacity<{
 }>`
   display: flex;
   flex-direction: row;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
   justify-content: center;
   background-color: ${({ theme }) => theme.darkColors.dark2};
   width: 100%;
-  height: 60px;
-  border-radius: 20px;
+  height: 58px;
+  border-radius: 16px;
   border: 1px solid ${({ theme }) => theme.darkColors.dark3};
   opacity: ${({ disabled }) => (disabled ? 0.6 : 1)};
 `
@@ -61,17 +63,26 @@ export const SocialButtonsContainer = styled.View`
 `
 
 export const StyledWindowWithSmoke = styled(WindowWithSmoke)`
-  margin-left: 30px;
+  margin-left: 20px;
 `
 
 export const Header = styled.Text`
-  ${HeadingOne}
-  color: ${({ theme }) => theme.greyscale[50]};
-  padding-bottom: 30px;
+  font-size: 44px;
+  font-weight: 700;
+  color: ${({ theme }) => theme.other.white};
+  margin-top: 20px;
+  margin-bottom: 24px;
+  text-align: center;
+`
+
+export const TopContent = styled.View`
+  width: 100%;
+  align-items: center;
 `
 
 export const Container = styled.ScrollView`
   width: 100%;
   height: 100%;
-  padding: 0px 24px 0px 24px;
+  padding: 0px 24px;
+  background-color: ${({ theme }) => theme.darkColors.dark1};
 `

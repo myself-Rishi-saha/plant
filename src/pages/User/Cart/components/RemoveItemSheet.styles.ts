@@ -8,9 +8,7 @@ export const AcceptButton = styled(Button)`
   flex: 1;
 `
 
-export const CancelButton = styled(AcceptButton)`
-  background-color: ${({ theme }) => theme.darkColors.dark3};
-`
+export const CancelButton = styled(AcceptButton)``
 
 export const Actions = styled.View`
   display: flex;
@@ -39,5 +37,5 @@ export const Container = styled.View`
   height: 100%;
   display: flex;
   justify-content: space-between;
-  padding: 0px 24px 48px 24px;
+  padding: 12px 24px 24px 24px;
 `
