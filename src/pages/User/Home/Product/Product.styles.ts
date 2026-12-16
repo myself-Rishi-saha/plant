@@ -41,7 +41,10 @@ export const PurchaseContainer = styled.View`
   justify-content: center;
   align-items: center;
   gap: 32px;
-  padding-top: 13px;
+  padding-top: 16px;
+  margin-top: 8px;
+  border-top-width: 1px;
+  border-top-color: ${({ theme }) => theme.darkColors.dark3};
 `
 
 export const QuantityContainer = styled.View`
@@ -123,8 +126,7 @@ export const ProductImageContaiener = styled.View`
 
 export const ProductImage = styled.Image`
   width: 100%;
-  object-fit: contain;
-  background-color: ${({ theme }) => theme.darkColors.dark3};
+  background-color: ${({ theme }) => theme.darkColors.dark2};
 `
 
 export const Container = styled.ScrollView`

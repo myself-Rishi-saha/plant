@@ -72,6 +72,7 @@ export const Orders = ({
             <Order
               productInfo={item.product}
               quantity={item.quantity}
+              isCompleted={selectedTab === 'Completed'}
               navigation={navigation}
             />
           )}

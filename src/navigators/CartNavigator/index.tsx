@@ -2,11 +2,13 @@ import { Cart } from 'src/pages/User/Cart'
 import { CartStackParamList } from './CartNavigator.types'
 import { Checkout } from 'src/pages/User/Cart/Checkout'
 import { ChooseShipping } from 'src/pages/User/Cart/ChooseShipping'
+import { HeaderActions } from 'src/components/Elements/HeaderActions'
 import { Logo } from 'src/assets/svg/Leaf'
 import { PaymentMethods } from 'src/pages/User/Cart/PaymentMethods'
 import React from 'react'
 import { ShippingAddress } from 'src/pages/User/Cart/ShippingAddress'
 import { createStackNavigator } from '@react-navigation/stack'
+import { defaultStackScreenOptions } from 'src/constants/stackScreenOptions'
 import { useHideTab } from 'src/hooks/useHideTab'
 
 const { Navigator, Screen } = createStackNavigator<CartStackParamList>()
@@ -19,11 +21,15 @@ const routesWithoutTabs = [
 const CartNavigator = (props) => {
   useHideTab({ routesToHideTab: routesWithoutTabs })
   return (
-    <Navigator initialRouteName="Cart">
+    <Navigator
+      initialRouteName="Cart"
+      screenOptions={defaultStackScreenOptions}
+    >
       <Screen
         options={{
           title: 'My Cart',
           headerLeft: () => <Logo width={20} height={24} />,
+          headerRight: () => <HeaderActions showSearch />,
           headerLeftContainerStyle: {
             maxWidth: 43,
             width: '100%',

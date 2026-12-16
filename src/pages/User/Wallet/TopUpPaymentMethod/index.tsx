@@ -18,6 +18,7 @@ import { WalletStackParamList } from 'src/navigators/WalletNavigator/WalletNavig
 import { getPaymentMethods } from 'src/api/paymentMethods'
 import { theme } from 'src/styles/theme'
 import { topUpUserWallet } from 'src/api/balances'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export const TopUpPaymentMethod = ({
   route,
@@ -31,6 +32,7 @@ export const TopUpPaymentMethod = ({
   >([])
   const [successModalIsOpen, setSuccessModalIsOpen] = useState(false)
   const { user } = useContext(AppContext)
+  const insets = useSafeAreaInsets()
   const { topUpAmount } = route.params
 
   useEffect(() => {
@@ -118,15 +120,19 @@ export const TopUpPaymentMethod = ({
       <BottomSheet
         backgroundStyle={{
           backgroundColor: theme.darkColors.dark1,
-          borderRadius: 40,
-          borderWidth: 1,
+          borderTopLeftRadius: 28,
+          borderTopRightRadius: 28,
+          borderRadius: 0,
+          borderTopWidth: 1,
           borderColor: theme.darkColors.dark3,
         }}
-        snapPoints={[110]}
+        snapPoints={[110 + insets.bottom]}
         enableOverDrag={false}
         handleStyle={{ display: 'none' }}
       >
-        <CheckoutStyled.BottomSheetContainer>
+        <CheckoutStyled.BottomSheetContainer
+          style={{ paddingBottom: 24 + insets.bottom }}
+        >
           <Button
             shadowProps={{
               style: { borderRadius: 20 },

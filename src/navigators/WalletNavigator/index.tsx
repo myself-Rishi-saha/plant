@@ -1,11 +1,13 @@
 import { AllTransactions } from 'src/pages/User/Wallet/AllTransactions'
 import { ChooseAmount } from 'src/pages/User/Wallet/ChooseAmount'
+import { HeaderActions } from 'src/components/Elements/HeaderActions'
 import { Logo } from 'src/assets/svg/Leaf'
 import React from 'react'
 import { TopUpPaymentMethod } from 'src/pages/User/Wallet/TopUpPaymentMethod'
 import { Wallet } from 'src/pages/User/Wallet'
 import { WalletStackParamList } from './WalletNavigator.types'
 import { createStackNavigator } from '@react-navigation/stack'
+import { defaultStackScreenOptions } from 'src/constants/stackScreenOptions'
 import { useHideTab } from 'src/hooks/useHideTab'
 
 const { Navigator, Screen } = createStackNavigator<WalletStackParamList>()
@@ -13,11 +15,15 @@ const routesWithoutTabs = ['ChooseAmount', 'TopUpPaymentMethod']
 const WalletNavigator = () => {
   useHideTab({ routesToHideTab: routesWithoutTabs })
   return (
-    <Navigator initialRouteName="MyWallet">
+    <Navigator
+      initialRouteName="MyWallet"
+      screenOptions={defaultStackScreenOptions}
+    >
       <Screen
         options={{
           title: 'My E-Wallet',
           headerLeft: () => <Logo width={20} height={24} />,
+          headerRight: () => <HeaderActions showSearch showMore />,
           headerLeftContainerStyle: {
             maxWidth: 43,
             width: '100%',

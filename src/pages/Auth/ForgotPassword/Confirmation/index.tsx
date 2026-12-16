@@ -13,9 +13,11 @@ import { Button } from 'src/components/Elements/Button'
 import { MethodTypes } from '../ResetMethod'
 import React from 'react'
 import { ResetPasswordWithEmail } from 'src/api/auth/Email'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { SignInWithOtp } from 'src/api/auth/Phone'
 import { StackScreenProps } from '@react-navigation/stack'
 import { supabase } from 'src/utils/supabase'
+import { theme } from 'src/styles/theme'
 import { updateUserInfo } from 'src/api/auth/User'
 
 const CELL_COUNT = 6
@@ -107,7 +109,11 @@ export const Confirmation = ({
   }
 
   return (
-    <Styled.Container>
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}
+      edges={['bottom']}
+    >
+      <Styled.Container>
       <Styled.Wrapper>
         <Styled.ConfirmationText ellipsizeMode="tail">
           Code has been send to {info}
@@ -121,10 +127,9 @@ export const Confirmation = ({
           keyboardType="number-pad"
           textContentType="oneTimeCode"
           renderCell={({ index, symbol, isFocused }) => (
-            <Styled.TextCellContainer>
+            <Styled.TextCellContainer key={index}>
               <Styled.TextCell
                 isFocused={isFocused}
-                key={index}
                 onLayout={getCellOnLayoutHandler(index)}
               >
                 {symbol || (isFocused ? <Cursor /> : null)}
@@ -145,6 +150,7 @@ export const Confirmation = ({
         </Styled.ResendButton>
       </Styled.Wrapper>
       <Button onPress={() => verifyOtp()}>Verify</Button>
-    </Styled.Container>
+      </Styled.Container>
+    </SafeAreaView>
   )
 }

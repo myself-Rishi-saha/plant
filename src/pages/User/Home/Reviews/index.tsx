@@ -15,10 +15,12 @@ import { StackScreenProps } from '@react-navigation/stack'
 import { allRatings } from 'src/constants/ratings'
 import { getReviews } from 'src/api/reviews'
 import { theme } from 'src/styles/theme'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export const Reviews = ({
   route,
 }: StackScreenProps<HomeStackParamList, 'Reviews'>) => {
+  const insets = useSafeAreaInsets()
   const [ratingFilter, setRatingFilter] = useState(0)
   const [reviews, setReviews] = useState<reviewWithUserType[] | []>([])
 
@@ -87,7 +89,10 @@ export const Reviews = ({
         </Styled.NothingFoundContainer>
       )}
       <FlatList
-        contentContainerStyle={{ gap: 24 }}
+        contentContainerStyle={{
+          gap: 24,
+          paddingBottom: 24 + insets.bottom,
+        }}
         renderItem={({ item }: { item: reviewWithUserType }) => (
           <Review
             userInfo={item.userInfo}

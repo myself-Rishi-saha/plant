@@ -15,11 +15,13 @@ import { ShippingTypeType } from 'src/types/shippingTypes'
 import { StackScreenProps } from '@react-navigation/stack'
 import { getShippingTypes } from 'src/api/shippingTypes'
 import { theme } from 'src/styles/theme'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export const ChooseShipping = ({
   navigation,
   route,
 }: StackScreenProps<CartStackParamList, 'ChooseShipping'>) => {
+  const insets = useSafeAreaInsets()
   const [selectedShippingType, setSelectedShippingType] =
     useState<ShippingTypeType | null>(null)
   const [shippingTypes, setShippingTypes] = useState<ShippingTypeType[] | []>(
@@ -61,7 +63,11 @@ export const ChooseShipping = ({
   return (
     <>
       <FlatList
-        contentContainerStyle={{ padding: 24, gap: 24, paddingBottom: 140 }}
+        contentContainerStyle={{
+          padding: 24,
+          gap: 24,
+          paddingBottom: 140 + insets.bottom,
+        }}
         data={shippingTypes}
         renderItem={({ item }: { item: ShippingTypeType }) => (
           <MiniCard onPress={() => changeShippingType(item)}>
@@ -93,15 +99,19 @@ export const ChooseShipping = ({
       <BottomSheet
         backgroundStyle={{
           backgroundColor: theme.darkColors.dark1,
-          borderRadius: 40,
-          borderWidth: 1,
+          borderTopLeftRadius: 28,
+          borderTopRightRadius: 28,
+          borderRadius: 0,
+          borderTopWidth: 1,
           borderColor: theme.darkColors.dark3,
         }}
-        snapPoints={[110]}
+        snapPoints={[110 + insets.bottom]}
         enableOverDrag={false}
         handleStyle={{ display: 'none' }}
       >
-        <CheckoutStyled.BottomSheetContainer>
+        <CheckoutStyled.BottomSheetContainer
+          style={{ paddingBottom: 24 + insets.bottom }}
+        >
           <Button
             shadowProps={{
               style: { borderRadius: 20 },

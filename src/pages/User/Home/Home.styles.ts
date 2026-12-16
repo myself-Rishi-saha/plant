@@ -31,6 +31,7 @@ export const MostPopularHeader = styled.View`
 export const MostPopularContainer = styled.View`
   display: flex;
   gap: 24px;
+  padding-bottom: 24px;
 `
 
 export const GreenButton = styled.Text`

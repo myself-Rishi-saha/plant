@@ -18,7 +18,9 @@ import { FontAwesome5 } from '@expo/vector-icons'
 import { Input } from 'src/components/Form/Elements/Inputs/Input'
 import { Logo } from 'src/assets/svg/Logo'
 import React from 'react'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { TouchableHighlight } from 'react-native'
+import { theme } from 'src/styles/theme'
 import { useForm } from 'react-hook-form'
 import { useState } from 'react'
 
@@ -49,15 +51,19 @@ export const Login = ({ navigation }) => {
   }
 
   return (
-    <Styled.Container
-      contentContainerStyle={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 38,
-        paddingTop: 30,
-        paddingBottom: 40,
-      }}
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}
+      edges={['bottom']}
     >
+      <Styled.Container
+        contentContainerStyle={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 38,
+          paddingTop: 30,
+          paddingBottom: 40,
+        }}
+      >
       <Logo />
       <Styled.Title>Login to Your Account</Styled.Title>
       <Styled.Form>
@@ -121,7 +127,7 @@ export const Login = ({ navigation }) => {
           </SocialButton>
         </SocialButtons>
         <StyledSignupWrap>
-          <SignupText>Already have an account?</SignupText>
+          <SignupText>Don&apos;t have an account?</SignupText>
           <SignupButtonText
             onPress={() => navigation.navigate('CreateAccount')}
           >
@@ -129,6 +135,7 @@ export const Login = ({ navigation }) => {
           </SignupButtonText>
         </StyledSignupWrap>
       </Styled.StyledOtherMethods>
-    </Styled.Container>
+      </Styled.Container>
+    </SafeAreaView>
   )
 }

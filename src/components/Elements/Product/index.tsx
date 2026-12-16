@@ -38,17 +38,21 @@ export const Product = ({
       <Styled.ImageContainer>
         <Styled.ProductImage
           size={size}
+          resizeMode="cover"
           source={image?.[0] ? { uri: image[0] } : undefined}
         />
         <Styled.HeartButton onPress={() => handleAddToFavorites(product)}>
           <Styled.StyledHeart
-            width={size === 'large' ? '24' : '15'}
-            size={size === 'large' ? '22' : '15'}
-            stroke={liked ? theme.primary[500] : theme.other.white}
+            width={size === 'large' ? '22' : '18'}
+            height={size === 'large' ? '20' : '17'}
+            fill={liked ? theme.primary[500] : 'transparent'}
+            stroke={theme.primary[500]}
           />
         </Styled.HeartButton>
       </Styled.ImageContainer>
-      <Styled.Title size={size}>{name}</Styled.Title>
+      <Styled.Title size={size} numberOfLines={1}>
+        {name}
+      </Styled.Title>
       <Styled.InfoContainer>
         <RatingStar />
         <Styled.RatingText size={size}>{average_rating || 0}</Styled.RatingText>

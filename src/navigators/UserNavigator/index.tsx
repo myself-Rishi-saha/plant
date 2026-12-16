@@ -76,7 +76,7 @@ const UserNavigator = () => {
           tabBarStyle: dynamicTabBarStyle as any,
           tabBarItemStyle: {
             borderRadius: 20,
-            maxWidth: 58,
+            flex: 1,
             ...(Platform.OS === 'ios' ? { gap: 0, paddingBottom: 5 } : {}),
           },
           tabBarHideOnKeyboard: true,

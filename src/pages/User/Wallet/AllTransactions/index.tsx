@@ -7,9 +7,11 @@ import { TransactionType } from 'src/types/transactions'
 import { getUserTransactions } from 'src/api/transactions'
 import { useFocusEffect } from '@react-navigation/native'
 import { usePagination } from 'src/hooks/usePagination'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useState } from 'react'
 
 export const AllTransactions = () => {
+  const insets = useSafeAreaInsets()
   const { data, hasMore, nextPage, fetchData, offset, onPageRefresh, loading } =
     usePagination(getUserTransactions)
 
@@ -19,7 +21,11 @@ export const AllTransactions = () => {
 
   return (
     <FlatList
-      contentContainerStyle={{ padding: 20, gap: 24 }}
+      contentContainerStyle={{
+        padding: 20,
+        paddingBottom: 24 + insets.bottom,
+        gap: 24,
+      }}
       data={data}
       refreshing={Boolean(loading)}
       onEndReached={() => {

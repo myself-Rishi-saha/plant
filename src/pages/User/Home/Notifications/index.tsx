@@ -10,10 +10,12 @@ import { getUserNotifications } from 'src/api/notifications'
 import { notificationType } from 'src/types/notification'
 import { useHeaderHeight } from '@react-navigation/elements'
 import { usePagination } from 'src/hooks/usePagination'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 const screenHeight = Dimensions.get('screen')?.height
 
 export const Notifications = () => {
+  const insets = useSafeAreaInsets()
   const headerHeight = useHeaderHeight()
   const { data, fetchData, onPageRefresh, loading } =
     usePagination(getUserNotifications)
@@ -35,6 +37,7 @@ export const Notifications = () => {
       contentContainerStyle={{
         minHeight: screenHeight - headerHeight - 70,
         padding: 20,
+        paddingBottom: 24 + insets.bottom,
         gap: 24,
       }}
       renderItem={({ item }) => (

@@ -8,10 +8,12 @@ import { WalletStackParamList } from 'src/navigators/WalletNavigator/WalletNavig
 import { theme } from 'src/styles/theme'
 import { topUpAmounts } from 'src/constants/topUpAmounts'
 import { useForm } from 'react-hook-form'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export const ChooseAmount = ({
   navigation,
 }: StackScreenProps<WalletStackParamList, 'ChooseAmount'>) => {
+  const insets = useSafeAreaInsets()
   const { control, reset, handleSubmit, watch } = useForm()
 
   const changeCurrentAmount = (amount: number) => {
@@ -29,7 +31,7 @@ export const ChooseAmount = ({
   }
 
   return (
-    <Styled.Container>
+    <Styled.Container style={{ paddingBottom: 24 + insets.bottom }}>
       <Styled.Title>Enter the amount of top up</Styled.Title>
       <Styled.AmountInput
         name="topUpAmount"

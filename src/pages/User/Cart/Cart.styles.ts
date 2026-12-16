@@ -69,6 +69,20 @@ export const CheckoutButton = styled(Button)`
   max-height: 58px;
 `
 
+export const CheckoutBar = styled.View`
+  background-color: ${({ theme }) => theme.darkColors.dark2};
+  border-top-left-radius: 28px;
+  border-top-right-radius: 28px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+  border-right-width: 1px;
+  border-color: ${({ theme }) => theme.darkColors.dark3};
+  padding: 16px 24px;
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+`
+
 export const BottomSheetContainer = styled.View`
   padding: 0px 20px;
   display: flex;

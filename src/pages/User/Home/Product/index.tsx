@@ -11,6 +11,7 @@ import { Dimensions } from 'react-native'
 import Dots from 'react-native-dots-pagination'
 import { Heart } from 'src/assets/svg/Heart'
 import { HomeStackParamList } from 'src/navigators/HomeNavigator/HomeNavigator.types'
+import { LinearGradient } from 'expo-linear-gradient'
 import { Quantity } from 'src/components/Form/Elements/Quantity'
 import { RatingStar } from 'src/assets/svg/RatingStar'
 import {
@@ -74,7 +75,7 @@ export const Product = ({
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}
-      edges={['left', 'right']}
+      edges={['bottom', 'left', 'right']}
     >
       <Styled.Container
         contentContainerStyle={{
@@ -82,6 +83,18 @@ export const Product = ({
         }}
       >
         <Styled.ProductImageContaiener>
+          <LinearGradient
+            colors={['rgba(24,26,32,0.55)', 'rgba(24,26,32,0.18)', 'transparent']}
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              height: insets.top + 64,
+              zIndex: 5,
+            }}
+            pointerEvents="none"
+          />
           <Carousel
             ref={carouselRef}
             width={width}
@@ -97,32 +110,30 @@ export const Product = ({
             renderItem={({ index, item }) => (
               <Styled.ProductImage
                 style={{ height: imageHeight }}
+                resizeMode="cover"
                 source={{ uri: item }}
               />
             )}
           />
-        <Styled.DotsContainer>
-          <Dots
-            activeColor={theme.primary[500]}
-            passiveColor={theme.darkColors.dark2}
-            alignDotsOnXAxis
-            activeDotWidth={32}
-            active={focusedImage}
-            length={productInfo?.image?.length ?? 0}
-          />
-        </Styled.DotsContainer>
-      </Styled.ProductImageContaiener>
+          <Styled.DotsContainer>
+            <Dots
+              activeColor={theme.primary[500]}
+              passiveColor={theme.greyscale[400]}
+              alignDotsOnXAxis
+              activeDotWidth={32}
+              active={focusedImage}
+              length={productInfo?.image?.length ?? 0}
+            />
+          </Styled.DotsContainer>
+        </Styled.ProductImageContaiener>
 
       <Styled.ProductInfoContainer>
         <Styled.InfoTopBar>
           <Styled.ProductTitle>{productInfo?.name}</Styled.ProductTitle>
           <TouchableOpacity onPress={() => addProductToFavorites(productInfo)}>
             <Heart
-              stroke={
-                !!favoriteProducts.get(id)
-                  ? theme.primary[500]
-                  : theme.other.white
-              }
+              fill={!!favoriteProducts.get(id) ? theme.primary[500] : 'transparent'}
+              stroke={theme.primary[500]}
             />
           </TouchableOpacity>
         </Styled.InfoTopBar>

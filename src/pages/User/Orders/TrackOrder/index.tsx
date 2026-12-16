@@ -8,10 +8,12 @@ import { Order } from 'src/components/Elements/Order'
 import { OrdersStackParamList } from 'src/navigators/OrdersNavigator/OrdersNavigator.types'
 import { StackScreenProps } from '@react-navigation/stack'
 import { theme } from 'src/styles/theme'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export const TrackOrder = ({
   route,
 }: StackScreenProps<OrdersStackParamList, 'TrackOrder'>) => {
+  const insets = useSafeAreaInsets()
   const { product, quantity } = route.params
   const [routeId] = useState(2)
   const [orderDetails] = useState([
@@ -62,7 +64,10 @@ export const TrackOrder = ({
 
   return (
     <FlatList
-      contentContainerStyle={{ padding: 24 }}
+      contentContainerStyle={{
+        padding: 24,
+        paddingBottom: 24 + insets.bottom,
+      }}
       ListHeaderComponentStyle={{ gap: 24 }}
       ListHeaderComponent={
         <>

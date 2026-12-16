@@ -17,6 +17,8 @@ import { Email } from 'src/assets/svg/Email'
 import { FontAwesome5 } from '@expo/vector-icons'
 import { Input } from 'src/components/Form/Elements/Inputs/Input'
 import { Logo } from 'src/assets/svg/Logo'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { theme } from 'src/styles/theme'
 import { useForm } from 'react-hook-form'
 
 export const CreateAccount = ({ navigation }) => {
@@ -47,15 +49,19 @@ export const CreateAccount = ({ navigation }) => {
   }
 
   return (
-    <Styled.Container
-      contentContainerStyle={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 38,
-        paddingTop: 30,
-        paddingBottom: 40,
-      }}
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}
+      edges={['bottom']}
     >
+      <Styled.Container
+        contentContainerStyle={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 38,
+          paddingTop: 30,
+          paddingBottom: 40,
+        }}
+      >
       <Logo />
       <Styled.Title>Create Your Account</Styled.Title>
       <Styled.Form>
@@ -119,6 +125,7 @@ export const CreateAccount = ({ navigation }) => {
           <SignupButtonText>Sign in</SignupButtonText>
         </SignupButton>
       </Styled.StyledSignupWrap>
-    </Styled.Container>
+      </Styled.Container>
+    </SafeAreaView>
   )
 }

@@ -9,11 +9,11 @@ import { Button } from 'src/components/Elements/Button'
 import styled from 'styled-components/native'
 
 export const TrackOrderButton = styled(Button)`
-  max-width: 110px;
-  min-width: 110px;
-  min-height: 32px;
-  height: 32px;
-  padding: 6px 16px;
+  max-width: 132px;
+  min-width: 112px;
+  min-height: 34px;
+  height: 34px;
+  padding: 6px 14px;
 `
 
 export const OrderPrice = styled.Text`

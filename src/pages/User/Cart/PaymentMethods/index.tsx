@@ -20,6 +20,7 @@ import { getCreditBalance } from 'src/api/balances'
 import { getPaymentMethods } from 'src/api/paymentMethods'
 import { purchaseCartProducts } from 'src/api/cart'
 import { theme } from 'src/styles/theme'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export const PaymentMethods = ({
   navigation,
@@ -34,6 +35,7 @@ export const PaymentMethods = ({
   const [successModalIsOpen, setSuccessModalIsOpen] = useState(false)
 
   const { setModalErrorText } = useContext(AppContext)
+  const insets = useSafeAreaInsets()
 
   const handlePurchasingItems = async () => {
     const { data, error } = await purchaseCartProducts({
@@ -130,15 +132,19 @@ export const PaymentMethods = ({
       <BottomSheet
         backgroundStyle={{
           backgroundColor: theme.darkColors.dark1,
-          borderRadius: 40,
-          borderWidth: 1,
+          borderTopLeftRadius: 28,
+          borderTopRightRadius: 28,
+          borderRadius: 0,
+          borderTopWidth: 1,
           borderColor: theme.darkColors.dark3,
         }}
-        snapPoints={[110]}
+        snapPoints={[110 + insets.bottom]}
         enableOverDrag={false}
         handleStyle={{ display: 'none' }}
       >
-        <CheckoutStyled.BottomSheetContainer>
+        <CheckoutStyled.BottomSheetContainer
+          style={{ paddingBottom: 24 + insets.bottom }}
+        >
           <Button
             shadowProps={{
               style: { borderRadius: 20 },

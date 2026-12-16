@@ -7,8 +7,10 @@ import { FlatList } from 'react-native'
 import { FontAwesome5 } from '@expo/vector-icons'
 import { getPaymentMethods } from 'src/api/paymentMethods'
 import { usePagination } from 'src/hooks/usePagination'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export const Payments = () => {
+  const insets = useSafeAreaInsets()
   const { data, fetchData, loading, nextPage, onPageRefresh } =
     usePagination(getPaymentMethods)
 
@@ -18,7 +20,11 @@ export const Payments = () => {
 
   return (
     <FlatList
-      contentContainerStyle={{ padding: 20, gap: 30 }}
+      contentContainerStyle={{
+        padding: 20,
+        paddingBottom: 24 + insets.bottom,
+        gap: 30,
+      }}
       data={data}
       refreshing={Boolean(loading)}
       onEndReached={() => nextPage()}

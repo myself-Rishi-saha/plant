@@ -6,6 +6,7 @@ import { Input } from 'src/components/Form/Elements/Inputs/Input'
 import { LockedPhone } from 'src/assets/svg/LockedPhone'
 import { Message } from 'src/assets/svg/Message'
 import React from 'react'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { theme } from 'src/styles/theme'
 import { useForm } from 'react-hook-form'
 import { useState } from 'react'
@@ -42,7 +43,11 @@ export const ResetMethod = ({ navigation }) => {
   }
 
   return (
-    <Styled.Container>
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}
+      edges={['bottom']}
+    >
+      <Styled.Container>
       <LockedPhone />
       <Styled.Methods>
         <Styled.InfoText>
@@ -111,6 +116,7 @@ export const ResetMethod = ({ navigation }) => {
       >
         Continue
       </Button>
-    </Styled.Container>
+      </Styled.Container>
+    </SafeAreaView>
   )
 }

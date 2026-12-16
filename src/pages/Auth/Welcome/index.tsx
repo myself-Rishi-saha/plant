@@ -51,7 +51,7 @@ export const Welcome = ({
 
   return (
     <>
-      <StatusBar style="light" />
+      <StatusBar style="light" translucent backgroundColor="transparent" />
       <Styled.Container>
         <Styled.WelcomeContainer
           style={{

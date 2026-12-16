@@ -13,6 +13,7 @@ import { EditPen } from 'src/assets/svg/EditPen'
 import { FlatList } from 'react-native-gesture-handler'
 import { Ionicons } from '@expo/vector-icons'
 import { MiniCard } from 'src/components/Elements/MiniCard'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Shadow } from 'react-native-shadow-2'
 import { ShippingAddressType } from 'src/types/shippingAddress'
 import { StackScreenProps } from '@react-navigation/stack'
@@ -32,6 +33,7 @@ export const ShippingAddress = ({
     useState<ShippingAddressType | null>(null)
 
   const { setLoading } = useContext(AppContext)
+  const insets = useSafeAreaInsets()
 
   const Params = route.params
 
@@ -93,15 +95,19 @@ export const ShippingAddress = ({
       <BottomSheet
         backgroundStyle={{
           backgroundColor: theme.darkColors.dark1,
-          borderRadius: 40,
-          borderWidth: 1,
+          borderTopLeftRadius: 28,
+          borderTopRightRadius: 28,
+          borderRadius: 0,
+          borderTopWidth: 1,
           borderColor: theme.darkColors.dark3,
         }}
-        snapPoints={[110]}
+        snapPoints={[110 + insets.bottom]}
         enableOverDrag={false}
         handleStyle={{ display: 'none' }}
       >
-        <CheckoutStyled.BottomSheetContainer>
+        <CheckoutStyled.BottomSheetContainer
+          style={{ paddingBottom: 24 + insets.bottom }}
+        >
           <Button
             shadowProps={{
               style: { borderRadius: 20 },

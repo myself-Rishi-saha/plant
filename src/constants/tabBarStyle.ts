@@ -3,11 +3,10 @@ import { Platform, ViewStyle } from 'react-native'
 import { theme } from 'src/styles/theme'
 
 export const UserTabBarStyle: ViewStyle = {
-  display: 'flex',
   backgroundColor: theme.darkColors.dark2,
-  justifyContent: 'center',
-  alignItems: 'center',
-  borderTopWidth: 0,
+  borderTopWidth: 1,
+  borderTopColor: theme.darkColors.dark3,
+  elevation: 0,
 }
 
 export const getUserTabBarStyle = (bottomInset = 0): ViewStyle => ({
@@ -15,12 +14,12 @@ export const getUserTabBarStyle = (bottomInset = 0): ViewStyle => ({
   ...(Platform.OS !== 'ios'
     ? {
         height: 64 + bottomInset,
-        paddingTop: 6,
+        paddingTop: 8,
         paddingBottom: Math.max(bottomInset, 10),
       }
     : {
         height: 60 + bottomInset,
-        paddingTop: 6,
+        paddingTop: 8,
         paddingBottom: bottomInset,
       }),
 })

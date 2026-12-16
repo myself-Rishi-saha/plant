@@ -8,7 +8,9 @@ import { Profile } from 'src/pages/User/Profile'
 import { ProfileStackParamList } from './ProfileNavigator.types'
 import React from 'react'
 import { Security } from 'src/pages/User/Profile/Security'
+import { HeaderActions } from 'src/components/Elements/HeaderActions'
 import { createStackNavigator } from '@react-navigation/stack'
+import { defaultStackScreenOptions } from 'src/constants/stackScreenOptions'
 import { useHideTab } from 'src/hooks/useHideTab'
 
 const { Navigator, Screen } = createStackNavigator<ProfileStackParamList>()
@@ -16,10 +18,14 @@ const routesWithoutTabs = []
 const ProfileNavigator = () => {
   useHideTab({ routesToHideTab: routesWithoutTabs })
   return (
-    <Navigator initialRouteName="Profile">
+    <Navigator
+      initialRouteName="Profile"
+      screenOptions={defaultStackScreenOptions}
+    >
       <Screen
         options={{
           headerLeft: () => <Logo width={20} height={24} />,
+          headerRight: () => <HeaderActions showMore />,
           headerLeftContainerStyle: {
             maxWidth: 43,
             width: '100%',
@@ -66,7 +72,7 @@ const ProfileNavigator = () => {
       />
       <Screen
         options={{
-          title: 'Privac yPolicy',
+          title: 'Privacy Policy',
         }}
         name="PrivacyPolicy"
         component={PrivacyPolicy}

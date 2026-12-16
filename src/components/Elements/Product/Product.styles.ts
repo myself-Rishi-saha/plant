@@ -48,20 +48,21 @@ export const Title = styled.Text<{ size: string }>`
   color: ${({ theme }) => theme.other.white};
 `
 
-export const StyledHeart = styled(Heart)<{ size: string }>``
+export const StyledHeart = styled(Heart)<{ size?: string }>``
 
 export const HeartButton = styled.TouchableOpacity`
   position: absolute;
-  top: 20px;
-  right: 20px;
+  top: 14px;
+  right: 14px;
+  padding: 4px;
 `
 
 export const ProductImage = styled.Image<{ size: string }>`
   height: ${({ size }) => (size === 'large' ? '240px' : '182px')};
   width: 100%;
   max-width: ${({ size }) => (size === 'large' ? '240px' : '182px')};
-  background: ${({ theme }) => theme.darkColors.dark3};
-  border-radius: 36px;
+  background-color: ${({ theme }) => theme.darkColors.dark2};
+  border-radius: 28px;
 `
 
 export const ImageContainer = styled.View``

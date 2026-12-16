@@ -1,7 +1,7 @@
 import * as SearchStyled from '../Home/Search/Search.styles'
 import * as Styled from './Cart.styles'
 
-import { Animated, Easing } from 'react-native'
+import { Animated, Easing, View } from 'react-native'
 import React, {
   useCallback,
   useContext,
@@ -15,7 +15,6 @@ import { productType, productWithQuantityType } from 'src/types/product'
 
 import { AppContext } from 'src/contexts/AppContext'
 import { BoldArrow } from 'src/assets/svg/BoldArrow'
-import BottomSheet from '@gorhom/bottom-sheet'
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types'
 import { CartStackParamList } from 'src/navigators/CartNavigator/CartNavigator.types'
 import { ClipBoards } from 'src/assets/svg/Clipboards'
@@ -171,7 +170,7 @@ export const Cart = ({
     [setModalErrorText, setCartProducts, slidInAnimationHandler]
   )
   return (
-    <>
+    <View style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}>
       <Styled.UpdatingProducts
         style={[{ transform: [{ translateY: slideInAnim }] }]}
       >
@@ -196,7 +195,7 @@ export const Cart = ({
           gap: 24,
           display: 'flex',
           paddingTop: 20,
-          paddingBottom: 120 + insets.bottom,
+          paddingBottom: 24,
         }}
       >
         {cartProducts.length > 0 ? (
@@ -225,43 +224,29 @@ export const Cart = ({
         )}
       </Styled.Container>
       {cartProducts.length > 0 && (
-        <BottomSheet
-          backgroundStyle={{
-            backgroundColor: theme.darkColors.dark2,
-            borderRadius: 32,
-            borderWidth: 1,
-            borderColor: theme.darkColors.dark3,
-          }}
-          snapPoints={[110 + insets.bottom]}
-          enableOverDrag={false}
-          handleStyle={{ display: 'none' }}
-        >
-          <Styled.BottomSheetContainer
-            style={{ paddingBottom: insets.bottom }}
+        <Styled.CheckoutBar>
+          <Styled.TotalPrice>
+            <Styled.TotalPriceLabel>Total Price</Styled.TotalPriceLabel>
+            <Styled.TotalPriceValue>
+              ₹{totalCost?.toLocaleString('en-IN') ?? 0}
+            </Styled.TotalPriceValue>
+          </Styled.TotalPrice>
+          <Styled.CheckoutButton
+            shadowProps={{
+              style: { borderRadius: 20 },
+              containerStyle: { flex: 1, minWidth: undefined },
+            }}
+            enableShadow={!loading}
+            disabled={cartProducts.length <= 0 || loading}
+            loading={loading}
+            onPress={() => navigation.navigate('Checkout')}
           >
-            <Styled.TotalPrice>
-              <Styled.TotalPriceLabel>Total Price</Styled.TotalPriceLabel>
-              <Styled.TotalPriceValue>
-                ₹{totalCost?.toLocaleString('en-IN') ?? 0}
-              </Styled.TotalPriceValue>
-            </Styled.TotalPrice>
-            <Styled.CheckoutButton
-              shadowProps={{
-                style: { borderRadius: 20 },
-                containerStyle: { flex: 1, minWidth: undefined },
-              }}
-              enableShadow={!loading}
-              disabled={cartProducts.length <= 0 || loading}
-              loading={loading}
-              onPress={() => navigation.navigate('Checkout')}
-            >
-              Checkout
-              <Styled.CheckoutBoldArrow>
-                <BoldArrow />
-              </Styled.CheckoutBoldArrow>
-            </Styled.CheckoutButton>
-          </Styled.BottomSheetContainer>
-        </BottomSheet>
+            Checkout
+            <Styled.CheckoutBoldArrow>
+              <BoldArrow />
+            </Styled.CheckoutBoldArrow>
+          </Styled.CheckoutButton>
+        </Styled.CheckoutBar>
       )}
       <RemoveItemSheet
         refreshProducts={() => handleRemoveProductRefresh()}
@@ -270,6 +255,6 @@ export const Cart = ({
         handleProductDelete={handleProductDelete}
         sheetRef={sheetRef}
       />
-    </>
+    </View>
   )
 }

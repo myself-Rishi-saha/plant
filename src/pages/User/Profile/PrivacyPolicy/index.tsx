@@ -2,10 +2,18 @@ import * as Styled from './PrivacyPolicy.styles'
 
 import React from 'react'
 import { ScrollView } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export const PrivacyPolicy = () => {
+  const insets = useSafeAreaInsets()
   return (
-    <ScrollView contentContainerStyle={{ padding: 20, gap: 24 }}>
+    <ScrollView
+      contentContainerStyle={{
+        padding: 20,
+        paddingBottom: 24 + insets.bottom,
+        gap: 24,
+      }}
+    >
       <Styled.Title>1. Types of Data We Collect</Styled.Title>
       <Styled.Desc>
         Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod

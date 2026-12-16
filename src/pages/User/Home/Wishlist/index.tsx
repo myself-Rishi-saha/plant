@@ -12,8 +12,10 @@ import { SearchInput } from 'src/components/Form/Elements/Inputs'
 import { allFilters } from 'src/constants/filters'
 import { theme } from 'src/styles/theme'
 import { useForm } from 'react-hook-form'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export const Wishlist = () => {
+  const insets = useSafeAreaInsets()
   const { control } = useForm()
   const [selectedFilter, setSelectedFilter] = useState('All')
   const [wishlistProducts, setWishlistProducts] = useState([])
@@ -32,7 +34,9 @@ export const Wishlist = () => {
   }, [favoriteProducts])
 
   return (
-    <ScrollView>
+    <ScrollView
+      contentContainerStyle={{ paddingBottom: 24 + insets.bottom }}
+    >
       <Styled.Container>
         <SearchInput
           leftIcon={<Search />}

@@ -261,8 +261,10 @@ export const Checkout = ({
       <BottomSheet
         backgroundStyle={{
           backgroundColor: theme.darkColors.dark1,
-          borderRadius: 40,
-          borderWidth: 1,
+          borderTopLeftRadius: 28,
+          borderTopRightRadius: 28,
+          borderRadius: 0,
+          borderTopWidth: 1,
           borderColor: theme.darkColors.dark3,
         }}
         snapPoints={[110 + insets.bottom]}

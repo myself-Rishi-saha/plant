@@ -9,17 +9,29 @@ import { StackNavigationProp } from '@react-navigation/stack'
 interface Props {
   productInfo: productType
   quantity: number
+  isCompleted?: boolean
   navigation?: StackNavigationProp<OrdersStackParamList, 'MyOrders'>
 }
 
-export const Order = ({ productInfo, quantity, navigation }: Props) => {
+export const Order = ({
+  productInfo,
+  quantity,
+  isCompleted = false,
+  navigation,
+}: Props) => {
   return (
     <Styled.Container>
       <Styled.OrderImage source={{ uri: productInfo.image[0] || '' }} />
       <Styled.OrderInfo>
-        <Styled.OrderProductName>{productInfo.name}</Styled.OrderProductName>
+        <Styled.OrderProductName numberOfLines={1}>
+          {productInfo.name}
+        </Styled.OrderProductName>
         <Styled.OrderQuantity>Qty = {quantity}</Styled.OrderQuantity>
-        {navigation && <Styled.OrderStatus>In Delivery</Styled.OrderStatus>}
+        {navigation && (
+          <Styled.OrderStatus>
+            {isCompleted ? 'Completed' : 'In Delivery'}
+          </Styled.OrderStatus>
+        )}
         <Styled.OrderInfoBottom>
           <Styled.OrderPrice>₹{productInfo?.price?.toLocaleString('en-IN')}</Styled.OrderPrice>
           {navigation && (
@@ -30,9 +42,9 @@ export const Order = ({ productInfo, quantity, navigation }: Props) => {
                   quantity,
                 })
               }
-              textProps={{ style: { fontSize: 14 } }}
+              textProps={{ style: { fontSize: 13 } }}
             >
-              Track Order
+              {isCompleted ? 'Leave a Review' : 'Track Order'}
             </Styled.TrackOrderButton>
           )}
         </Styled.OrderInfoBottom>

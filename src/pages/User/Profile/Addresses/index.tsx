@@ -14,10 +14,12 @@ import { StackScreenProps } from '@react-navigation/stack'
 import { getShippingAddresses } from 'src/api/shippingAddresses'
 import { theme } from 'src/styles/theme'
 import { usePagination } from 'src/hooks/usePagination'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export const Addresses = ({
   navigation,
 }: StackScreenProps<ProfileStackParamList, 'Addresses'>) => {
+  const insets = useSafeAreaInsets()
   const { fetchData, loading, data, nextPage, onPageRefresh } =
     usePagination(getShippingAddresses)
 
@@ -28,7 +30,12 @@ export const Addresses = ({
   return (
     <FlatList
       refreshing={Boolean(loading)}
-      contentContainerStyle={{ padding: 20, gap: 30, flexGrow: 1 }}
+      contentContainerStyle={{
+        padding: 20,
+        paddingBottom: 24 + insets.bottom,
+        gap: 30,
+        flexGrow: 1,
+      }}
       data={data}
       onRefresh={() => onPageRefresh()}
       onEndReached={() => nextPage()}

@@ -7,6 +7,7 @@ import React from 'react'
 import { ResetMethod } from 'src/pages/Auth/ForgotPassword/ResetMethod'
 import { Welcome } from 'src/pages/Auth/Welcome'
 import { createStackNavigator } from '@react-navigation/stack'
+import { defaultStackScreenOptions } from 'src/constants/stackScreenOptions'
 
 const { Navigator, Screen } = createStackNavigator<AuthStackParamList>()
 
@@ -16,7 +17,10 @@ const defaultOptions = {
 
 const AuthNavigator = () => {
   return (
-    <Navigator initialRouteName="Welcome">
+    <Navigator
+      initialRouteName="Welcome"
+      screenOptions={defaultStackScreenOptions}
+    >
       <Screen
         options={{
           headerShown: false,

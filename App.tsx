@@ -35,7 +35,7 @@ export default function App() {
     <SafeAreaProvider
       style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}
     >
-      <StatusBar style="light" backgroundColor={theme.darkColors.dark1} />
+      <StatusBar style="light" translucent backgroundColor="transparent" />
       <ThemeProvider theme={theme}>
         {isBiometricsComplete || !isBiometricsEnabled ? (
           <View style={GlobalStyle['*']}>

@@ -1,6 +1,6 @@
 import * as Styled from './Wallet.styles'
 
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useCallback, useContext, useState } from 'react'
 
 import { AppContext } from 'src/contexts/AppContext'
 import { Card } from 'src/components/Elements/Card'
@@ -12,6 +12,7 @@ import { TransactionType } from 'src/types/transactions'
 import { WalletStackParamList } from 'src/navigators/WalletNavigator/WalletNavigator.types'
 import { getCreditBalance } from 'src/api/balances'
 import { getUserTransactions } from 'src/api/transactions'
+import { useFocusEffect } from '@react-navigation/native'
 
 export const Wallet = ({
   navigation,
@@ -39,14 +40,16 @@ export const Wallet = ({
     setLoading(false)
   }
 
-  useEffect(() => {
-    getTransactionsAndBalance()
-  }, [])
+  useFocusEffect(
+    useCallback(() => {
+      getTransactionsAndBalance()
+    }, [])
+  )
 
   return (
     <FlatList
       ListHeaderComponentStyle={{ gap: 24 }}
-      contentContainerStyle={{ padding: 24, gap: 24 }}
+      contentContainerStyle={{ padding: 24, paddingBottom: 32, gap: 24 }}
       ListHeaderComponent={
         <>
           <Card
@@ -56,7 +59,7 @@ export const Wallet = ({
           />
           <Styled.TransactionTop>
             <Styled.TransactionsTitle>
-              Recent Transaction History
+              Transaction History
             </Styled.TransactionsTitle>
             <TouchableOpacity
               onPress={() => navigation.navigate('AllTransactions')}
