@@ -2,13 +2,17 @@ import * as ImagePicker from 'expo-image-picker'
 import * as Styled from './FillProfile.styles'
 
 import {
+  FlatList,
   Image,
   KeyboardAvoidingView,
+  Modal as RNModal,
   Platform,
+  Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native'
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useMemo, useState } from 'react'
 import { storageSupabaseURL, supabase } from 'src/utils/supabase'
 
 import { AppContext } from 'src/contexts/AppContext'
@@ -17,7 +21,7 @@ import { Calendar } from 'src/assets/svg/Calendar'
 import DateTimePicker from '@react-native-community/datetimepicker'
 import { DropDownArrow } from 'src/assets/svg/DropDownArrow'
 import { Email } from 'src/assets/svg/Email'
-import { FontAwesome5 } from '@expo/vector-icons'
+import { FontAwesome5, Ionicons } from '@expo/vector-icons'
 import { Input } from 'src/components/Form/Elements/Inputs'
 import { Loading } from 'src/assets/animations/Loading'
 import { Modal } from 'src/components/Elements/Modal'
@@ -31,6 +35,31 @@ import { decode } from 'base64-arraybuffer'
 import { theme } from 'src/styles/theme'
 import { useForm } from 'react-hook-form'
 import { useHeaderHeight } from '@react-navigation/elements'
+
+type CountryOption = {
+  code: string
+  name: string
+  dialCode: string
+  flag: string
+}
+
+const COUNTRY_CODES: CountryOption[] = [
+  { code: 'IN', name: 'India', dialCode: '+91', flag: '🇮🇳' },
+  { code: 'US', name: 'United States', dialCode: '+1', flag: '🇺🇸' },
+  { code: 'GB', name: 'United Kingdom', dialCode: '+44', flag: '🇬🇧' },
+  { code: 'CA', name: 'Canada', dialCode: '+1', flag: '🇨🇦' },
+  { code: 'AU', name: 'Australia', dialCode: '+61', flag: '🇦🇺' },
+  { code: 'AE', name: 'United Arab Emirates', dialCode: '+971', flag: '🇦🇪' },
+  { code: 'SG', name: 'Singapore', dialCode: '+65', flag: '🇸🇬' },
+  { code: 'DE', name: 'Germany', dialCode: '+49', flag: '🇩🇪' },
+  { code: 'FR', name: 'France', dialCode: '+33', flag: '🇫🇷' },
+  { code: 'JP', name: 'Japan', dialCode: '+81', flag: '🇯🇵' },
+  { code: 'BD', name: 'Bangladesh', dialCode: '+880', flag: '🇧🇩' },
+  { code: 'NP', name: 'Nepal', dialCode: '+977', flag: '🇳🇵' },
+  { code: 'LK', name: 'Sri Lanka', dialCode: '+94', flag: '🇱🇰' },
+  { code: 'BR', name: 'Brazil', dialCode: '+55', flag: '🇧🇷' },
+  { code: 'ID', name: 'Indonesia', dialCode: '+62', flag: '🇮🇩' },
+]
 
 export const FillProfile = ({
   navigation,
@@ -57,6 +86,22 @@ export const FillProfile = ({
   )
   const [loading, setLoading] = useState(false)
   const [successModalOpen, setSuccessModalOpen] = useState(false)
+  const [countryPickerOpen, setCountryPickerOpen] = useState(false)
+  const [countrySearch, setCountrySearch] = useState('')
+  const [selectedCountry, setSelectedCountry] = useState<CountryOption>(
+    COUNTRY_CODES[0]
+  )
+
+  const filteredCountries = useMemo(() => {
+    const q = countrySearch.trim().toLowerCase()
+    if (!q) return COUNTRY_CODES
+    return COUNTRY_CODES.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.dialCode.toLowerCase().includes(q) ||
+        c.code.toLowerCase().includes(q)
+    )
+  }, [countrySearch])
 
   const emailValue = watch('email')
 
@@ -118,9 +163,13 @@ export const FillProfile = ({
         )
       }
 
-      if (phone_number) {
-        await supabase.auth.updateUser({ data: { phone: phone_number } })
-      }
+      await supabase.auth.updateUser({
+        data: {
+          ...(phone_number ? { phone: phone_number } : {}),
+          country_code: selectedCountry.code,
+          dial_code: selectedCountry.dialCode,
+        },
+      })
 
       setLoading(false)
       const isEditingProfile =
@@ -150,6 +199,11 @@ export const FillProfile = ({
         const { id, avatar, created_at, date_of_birth, gender, ...otherdata } =
           user.user_metadata
         const authPhone = (user as any)?.user_metadata?.phone || user.phone
+        const savedCountryCode = (user as any)?.user_metadata?.country_code
+        if (savedCountryCode) {
+          const matched = COUNTRY_CODES.find((c) => c.code === savedCountryCode)
+          if (matched) setSelectedCountry(matched)
+        }
         reset({
           ...otherdata,
           email: otherdata.email || user.email || '',
@@ -334,8 +388,18 @@ export const FillProfile = ({
               name="phone_number"
               control={control}
               leftIcon={
-                <Styled.PhonePrefix>
-                  <Styled.FlagEmoji>🇮🇳</Styled.FlagEmoji>
+                <Styled.PhonePrefix
+                  activeOpacity={0.7}
+                  hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
+                  onPress={() => {
+                    setCountrySearch('')
+                    setCountryPickerOpen(true)
+                  }}
+                >
+                  <Styled.FlagEmoji>{selectedCountry.flag}</Styled.FlagEmoji>
+                  <Styled.DialCodeText>
+                    {selectedCountry.dialCode}
+                  </Styled.DialCodeText>
                   <DropDownArrow width={10} height={10} />
                 </Styled.PhonePrefix>
               }
@@ -346,6 +410,142 @@ export const FillProfile = ({
               }}
               errors={errors}
             />
+
+            <RNModal
+              visible={countryPickerOpen}
+              transparent
+              animationType="slide"
+              onRequestClose={() => setCountryPickerOpen(false)}
+            >
+              <View
+                style={{
+                  flex: 1,
+                  backgroundColor: 'rgba(0,0,0,0.65)',
+                  justifyContent: 'flex-end',
+                }}
+              >
+                <View
+                  style={{
+                    maxHeight: '72%',
+                    backgroundColor: theme.darkColors.dark2,
+                    borderTopLeftRadius: 28,
+                    borderTopRightRadius: 28,
+                    paddingHorizontal: 20,
+                    paddingTop: 18,
+                    paddingBottom: 24,
+                    gap: 14,
+                  }}
+                >
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: theme.other.white,
+                        fontSize: 18,
+                        fontWeight: '700',
+                      }}
+                    >
+                      Select Country Code
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() => setCountryPickerOpen(false)}
+                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    >
+                      <Ionicons
+                        name="close"
+                        size={24}
+                        color={theme.greyscale[300]}
+                      />
+                    </TouchableOpacity>
+                  </View>
+
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      backgroundColor: theme.darkColors.dark3,
+                      borderRadius: 14,
+                      paddingHorizontal: 14,
+                      height: 46,
+                      gap: 10,
+                    }}
+                  >
+                    <Ionicons
+                      name="search"
+                      size={18}
+                      color={theme.greyscale[400]}
+                    />
+                    <TextInput
+                      value={countrySearch}
+                      onChangeText={setCountrySearch}
+                      placeholder="Search country or +code"
+                      placeholderTextColor={theme.greyscale[500]}
+                      style={{
+                        flex: 1,
+                        color: theme.other.white,
+                        fontSize: 14,
+                      }}
+                    />
+                  </View>
+
+                  <FlatList
+                    data={filteredCountries}
+                    keyExtractor={(item) => item.code}
+                    keyboardShouldPersistTaps="handled"
+                    renderItem={({ item }) => {
+                      const isSelected = item.code === selectedCountry.code
+                      return (
+                        <TouchableOpacity
+                          onPress={() => {
+                            setSelectedCountry(item)
+                            setCountryPickerOpen(false)
+                          }}
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            paddingVertical: 12,
+                            paddingHorizontal: 10,
+                            borderRadius: 12,
+                            backgroundColor: isSelected
+                              ? `${theme.primary[500]}1A`
+                              : 'transparent',
+                            gap: 12,
+                          }}
+                        >
+                          <Text style={{ fontSize: 22 }}>{item.flag}</Text>
+                          <Text
+                            style={{
+                              flex: 1,
+                              color: theme.other.white,
+                              fontSize: 15,
+                              fontWeight: isSelected ? '700' : '500',
+                            }}
+                          >
+                            {item.name}
+                          </Text>
+                          <Text
+                            style={{
+                              color: isSelected
+                                ? theme.primary[500]
+                                : theme.greyscale[300],
+                              fontSize: 14,
+                              fontWeight: '600',
+                            }}
+                          >
+                            {item.dialCode}
+                          </Text>
+                        </TouchableOpacity>
+                      )
+                    }}
+                  />
+                </View>
+              </View>
+            </RNModal>
 
             <Select
               errors={errors}
@@ -388,7 +588,9 @@ export const FillProfile = ({
               enableShadow
               onPress={handleSubmit(onFillProfileSubmit)}
             >
-              {Params?.title ? 'Update' : 'Continue'}
+              {Boolean(Params?.title) || (route.name as string) === 'EditProfile'
+                ? 'Update'
+                : 'Continue'}
             </Button>
           </Styled.FooterButtonWrap>
         </Styled.ScreenWrap>

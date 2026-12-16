@@ -25,11 +25,18 @@ export const ProfilePictureContainer = styled.View`
   justify-content: center;
 `
 
-export const PhonePrefix = styled.View`
+export const PhonePrefix = styled.TouchableOpacity`
   flex-direction: row;
   align-items: center;
   flex-shrink: 0;
-  gap: 8px;
+  gap: 6px;
+  padding-right: 4px;
+`
+
+export const DialCodeText = styled.Text`
+  font-size: 14px;
+  font-weight: 600;
+  color: ${({ theme }) => theme.other.white};
 `
 
 export const FlagEmoji = styled.Text`

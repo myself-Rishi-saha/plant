@@ -76,12 +76,15 @@ export const AppProvider = ({ children }) => {
         .maybeSingle()
 
       if (isMounted && profileData) {
+        const authMeta = (data.user.user_metadata || {}) as any
         const userInfo = {
           ...profileData,
           avatar: profileData.avatar
             ? `${profileData.avatar}?time=${new Date().getTime()}`
             : null,
           gender: profileData.gender,
+          phone: authMeta.phone || data.user.phone || '',
+          country_code: authMeta.country_code || 'IN',
         }
         setUser((prev) => ({
           ...prev,
@@ -107,6 +110,8 @@ export const AppProvider = ({ children }) => {
                 avatar: updatedData.new?.avatar
                   ? `${updatedData.new.avatar}?time=${new Date().getTime()}`
                   : null,
+                phone: (prev?.user_metadata as any)?.phone || '',
+                country_code: (prev?.user_metadata as any)?.country_code || 'IN',
               },
             }))
           }
