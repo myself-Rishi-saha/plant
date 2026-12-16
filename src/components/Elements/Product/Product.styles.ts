@@ -57,27 +57,29 @@ export const HeartButton = styled.TouchableOpacity`
   padding: 4px;
 `
 
-export const ProductImage = styled.Image<{ size: string }>`
-  height: ${({ size }) => (size === 'large' ? '240px' : '182px')};
+export const ProductImage = styled.Image<{ size?: string }>`
+  height: 100%;
   width: 100%;
-  max-width: ${({ size }) => (size === 'large' ? '240px' : '182px')};
   background-color: #262a34;
-  border-radius: 24px;
+  border-radius: 20px;
 `
 
-export const ImageContainer = styled.View`
+export const ImageContainer = styled.View<{ size?: string }>`
+  ${({ size }) =>
+    size === 'large'
+      ? 'width: 240px; height: 240px;'
+      : 'width: 100%; aspect-ratio: 1;'}
   background-color: #262a34;
   border-radius: 24px;
   overflow: hidden;
   padding: 8px;
 `
 
-export const Container = styled.TouchableOpacity<{ size: string }>`
-  height: ${({ size }) => (size === 'large' ? '362px' : '298px')};
-  width: 100%;
-  flex: 1;
-  min-width: ${({ size }) => (size === 'large' ? '240px' : '162px')};
-  max-width: ${({ size }) => (size === 'large' ? '240px' : '182px')};
+export const Container = styled.TouchableOpacity<{ size?: string }>`
+  width: ${({ size }) => (size === 'large' ? '240px' : '100%')};
+  flex: ${({ size }) => (size === 'large' ? 'none' : '1')};
+  min-width: ${({ size }) => (size === 'large' ? '240px' : '0px')};
+  max-width: ${({ size }) => (size === 'large' ? '240px' : '48%')};
   display: flex;
   gap: 10px;
 `

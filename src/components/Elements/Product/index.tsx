@@ -35,7 +35,7 @@ export const Product = ({
       size={size}
       onPress={() => navigation.navigate('Product', { id })}
     >
-      <Styled.ImageContainer>
+      <Styled.ImageContainer size={size}>
         <Styled.ProductImage
           size={size}
           resizeMode="contain"

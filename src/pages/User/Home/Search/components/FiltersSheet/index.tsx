@@ -1,7 +1,7 @@
 import * as Styled from './Filters.styles'
 
 import React, { useCallback, useState } from 'react'
-import { ScrollView } from 'react-native'
+import { ScrollView } from 'react-native-gesture-handler'
 import BottomSheet, {
   BottomSheetBackdrop,
   BottomSheetScrollView,
@@ -61,6 +61,8 @@ export const FiltersSheet = ({
   return (
     <BottomSheet
       enablePanDownToClose
+      activeOffsetY={[-12, 12]}
+      failOffsetX={[-12, 12]}
       ref={sheetRef}
       index={-1}
       snapPoints={['88%']}
@@ -97,6 +99,7 @@ export const FiltersSheet = ({
           <Styled.FiltersTitle>Sort & Filter</Styled.FiltersTitle>
           <Styled.FilterTitle>Categories</Styled.FilterTitle>
           <ScrollView
+            nestedScrollEnabled
             contentContainerStyle={{
               display: 'flex',
               gap: 10,
@@ -166,6 +169,7 @@ export const FiltersSheet = ({
 
           <Styled.FilterTitle>Sort by</Styled.FilterTitle>
           <ScrollView
+            nestedScrollEnabled
             contentContainerStyle={{
               display: 'flex',
               gap: 10,
@@ -188,6 +192,7 @@ export const FiltersSheet = ({
 
           <Styled.FilterTitle>Rating</Styled.FilterTitle>
           <ScrollView
+            nestedScrollEnabled
             contentContainerStyle={{
               display: 'flex',
               gap: 10,

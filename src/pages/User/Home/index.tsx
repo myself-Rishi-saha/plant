@@ -5,6 +5,7 @@ import {
   RefreshControl,
   TouchableOpacity,
   TouchableWithoutFeedback,
+  View,
 } from 'react-native'
 import React, { useCallback, useContext, useEffect, useState } from 'react'
 import { storageSupabaseURL } from 'src/utils/supabase'
@@ -104,11 +105,57 @@ export const Home = ({
       edges={['top']}
     >
       <Styled.Container>
+        <Styled.HomeHeader>
+          {user?.user_metadata?.avatar ? (
+            <Styled.ProfilePicture
+              source={{
+                uri: `${storageSupabaseURL}${
+                  user?.user_metadata?.avatar
+                }?time=${new Date().getTime()}`,
+              }}
+            />
+          ) : (
+            <FontAwesome
+              name="user-circle"
+              size={48}
+              color={theme.greyscale[600]}
+            />
+          )}
+          <TouchableOpacity activeOpacity={0.8} style={{ flex: 1 }}>
+            <Styled.UserInfo>
+              <Styled.WelcomeText>Good Morning 👋</Styled.WelcomeText>
+              <Styled.Username numberOfLines={1} ellipsizeMode="tail">
+                {user?.user_metadata?.full_name || 'Planton Lover'}
+              </Styled.Username>
+            </Styled.UserInfo>
+          </TouchableOpacity>
+          <Styled.HeaderActionsRow>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('Notifications')}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Bell />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('Wishlist')}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Heart />
+            </TouchableOpacity>
+          </Styled.HeaderActionsRow>
+        </Styled.HomeHeader>
         <FlatList
-          data={[]}
-          keyExtractor={() => 'home-root'}
-          renderItem={null}
+          key="home-grid-2col"
+          data={products}
+          numColumns={2}
+          keyExtractor={(item) => String(item.id)}
           showsVerticalScrollIndicator={false}
+          columnWrapperStyle={{
+            justifyContent: 'space-between',
+            gap: 16,
+            marginBottom: 20,
+            paddingHorizontal: 24,
+          }}
           refreshControl={
             <RefreshControl
               progressBackgroundColor={theme.other.white}
@@ -121,47 +168,8 @@ export const Home = ({
           contentContainerStyle={{
             paddingBottom: bottomTabBarHeight + 24,
           }}
-          ListHeaderComponent={() => (
-            <>
-              <Styled.HomeHeader>
-                {user?.user_metadata?.avatar ? (
-                  <Styled.ProfilePicture
-                    source={{
-                      uri: `${storageSupabaseURL}${
-                        user?.user_metadata?.avatar
-                      }?time=${new Date().getTime()}`,
-                    }}
-                  />
-                ) : (
-                  <FontAwesome
-                    name="user-circle"
-                    size={48}
-                    color={theme.greyscale[600]}
-                  />
-                )}
-                <TouchableOpacity activeOpacity={0.8} style={{ flex: 1 }}>
-                  <Styled.UserInfo>
-                    <Styled.WelcomeText>Good Morning 👋</Styled.WelcomeText>
-                    <Styled.Username numberOfLines={1} ellipsizeMode="tail">
-                      {user?.user_metadata?.full_name || 'Planton Lover'}
-                    </Styled.Username>
-                  </Styled.UserInfo>
-                </TouchableOpacity>
-                <Styled.HeaderActionsRow>
-                  <TouchableOpacity
-                    onPress={() => navigation.navigate('Notifications')}
-                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                  >
-                    <Bell />
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => navigation.navigate('Wishlist')}
-                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                  >
-                    <Heart />
-                  </TouchableOpacity>
-                </Styled.HeaderActionsRow>
-              </Styled.HomeHeader>
+          ListHeaderComponent={
+            <View>
               <TouchableWithoutFeedback
                 onPress={() => {
                   navigation.navigate('Search', {})
@@ -192,11 +200,7 @@ export const Home = ({
                   />
                 </Styled.SearchContainer>
               </TouchableWithoutFeedback>
-            </>
-          )}
-          stickyHeaderIndices={[0]}
-          ListEmptyComponent={() => (
-            <>
+
               <Styled.SpecialOffersContainer>
                 <Styled.SpecialOffersHeader>
                   <Styled.SpecialOffersTitle>
@@ -232,6 +236,7 @@ export const Home = ({
                   )}
                 />
               </Styled.SpecialOffersContainer>
+
               <Styled.MostPopularContainer>
                 <Styled.MostPopularHeader>
                   <Styled.MostPopularTitle>
@@ -262,29 +267,15 @@ export const Home = ({
                     />
                   )}
                 />
-                <FlatList
-                  data={products}
-                  numColumns={2}
-                  scrollEnabled={false}
-                  keyExtractor={(item) => String(item.id)}
-                  columnWrapperStyle={{
-                    justifyContent: 'space-between',
-                    gap: 16,
-                    marginBottom: 20,
-                  }}
-                  contentContainerStyle={{
-                    paddingHorizontal: 24,
-                  }}
-                  renderItem={({ item }) => (
-                    <Product
-                      product={item}
-                      liked={!!favoriteProducts.get(item.id)}
-                      handleAddToFavorites={addProductToFavorites}
-                    />
-                  )}
-                />
               </Styled.MostPopularContainer>
-            </>
+            </View>
+          }
+          renderItem={({ item }) => (
+            <Product
+              product={item}
+              liked={!!favoriteProducts.get(item.id)}
+              handleAddToFavorites={addProductToFavorites}
+            />
           )}
         />
       </Styled.Container>

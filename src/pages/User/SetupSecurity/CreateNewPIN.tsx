@@ -2,8 +2,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native'
 import { StatusBar } from 'expo-status-bar'
 import React, { useEffect, useRef, useState } from 'react'
+import { Text } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { setUserPin } from 'src/api/security'
 import { Button } from 'src/components/Elements/Button'
+import { theme } from 'src/styles/theme'
 import { NumericKeypad } from './NumericKeypad'
 import * as Styled from './SetupSecurity.styles'
 
@@ -25,6 +28,7 @@ export const CreateNewPIN = () => {
 
   const [pin, setPin] = useState('')
   const [saving, setSaving] = useState(false)
+  const [pinError, setPinError] = useState<string | null>(null)
   const [revealedIndex, setRevealedIndex] = useState<number | null>(null)
   const revealTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -37,9 +41,10 @@ export const CreateNewPIN = () => {
   }, [])
 
   const handleDigitPress = (digit: string) => {
-    if (pin.length >= PIN_LENGTH) return
+    if (pin.length >= PIN_LENGTH || saving) return
     const nextIndex = pin.length
     setPin((prev) => (prev.length < PIN_LENGTH ? prev + digit : prev))
+    setPinError(null)
     setRevealedIndex(nextIndex)
 
     if (revealTimeoutRef.current) {
@@ -51,28 +56,31 @@ export const CreateNewPIN = () => {
   }
 
   const handleBackspacePress = () => {
+    if (saving) return
     if (revealTimeoutRef.current) {
       clearTimeout(revealTimeoutRef.current)
     }
     setRevealedIndex(null)
+    setPinError(null)
     setPin((prev) => prev.slice(0, -1))
   }
 
   const handleContinue = async () => {
     if (pin.length < PIN_LENGTH || saving) return
     setSaving(true)
+    setPinError(null)
     try {
+      await setUserPin(pin)
       await AsyncStorage.setItem('planton_pin_code', pin)
-    } catch (err) {
-      console.log(err)
+      if (isChangePin) {
+        navigation.goBack()
+      } else {
+        navigation.navigate('SetFingerprint')
+      }
+    } catch (err: any) {
+      setPinError(err?.message || 'Unable to save PIN. Please try again.')
     } finally {
       setSaving(false)
-    }
-
-    if (isChangePin) {
-      navigation.goBack()
-    } else {
-      navigation.navigate('SetFingerprint')
     }
   }
 
@@ -110,6 +118,11 @@ export const CreateNewPIN = () => {
             )
           })}
         </Styled.PinRow>
+        {pinError && (
+          <Text style={{ color: theme.status.error, fontSize: 13 }}>
+            {pinError}
+          </Text>
+        )}
       </Styled.PinBody>
 
       <Styled.PinContinueWrap>
