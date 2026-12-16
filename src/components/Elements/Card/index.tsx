@@ -15,9 +15,9 @@ interface Props {
 export const Card = ({ username, balance, navigation }: Props) => {
   return (
     <Styled.Container
-      colors={[theme.primary[500], '#14E685']}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
+      source={require('src/assets/img/CardBg.png')}
+      imageStyle={{ borderRadius: 40 }}
+      resizeMode="cover"
     >
       <Styled.Top>
         <Styled.TopCardDetails>
@@ -32,7 +32,7 @@ export const Card = ({ username, balance, navigation }: Props) => {
         <Styled.BalanceContainer>
           <Styled.BalanceTitle>Your balance</Styled.BalanceTitle>
           <Styled.BalanceNumber>
-            ${balance?.toLocaleString()}
+            ₹{balance?.toLocaleString('en-IN') ?? 0}
           </Styled.BalanceNumber>
         </Styled.BalanceContainer>
         <Styled.TopUpButton

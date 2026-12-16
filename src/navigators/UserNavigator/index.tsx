@@ -5,7 +5,8 @@ import { FillProfile } from 'src/pages/User/FillProfile'
 import { Home as HomeIcon } from 'src/assets/svg/Home'
 import HomeNavigator from '../HomeNavigator'
 import OrdersNavigator from '../OrdersNavigator'
-import { Platform } from 'react-native'
+import { Platform, ViewStyle } from 'react-native'
+import { UserTabBarStyle, getUserTabBarStyle } from 'src/constants/tabBarStyle'
 import ProfileNavigator from '../ProfileNavigator'
 import React from 'react'
 import { ResetPassword } from 'src/pages/User/ResetPassword'
@@ -14,8 +15,12 @@ import { User as UserIcon } from 'src/assets/svg/User'
 import { Wallet } from 'src/pages/User/Wallet'
 import { Wallet as WalletIcon } from 'src/assets/svg/Wallet'
 import WalletNavigator from '../WalletNavigator'
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
+import {
+  BottomTabBar,
+  createBottomTabNavigator,
+} from '@react-navigation/bottom-tabs'
 import { theme } from 'src/styles/theme'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 const { Navigator, Screen } =
   createBottomTabNavigator<UserBottomStackParamList>()
@@ -28,20 +33,35 @@ const UserNavIconProps = ({ focused, color }) => ({
   transparentColor: theme.darkColors.dark1,
 })
 
-export const UserTabBarStyle = {
-  display: 'flex',
-  backgroundColor: theme.darkColors.dark2,
-  ...(Platform.OS !== 'ios'
-    ? { height: 55, paddingBottom: 5 }
-    : { height: 85 }),
-  justifyContent: 'center',
-  alignItems: 'center',
-}
+export { UserTabBarStyle, getUserTabBarStyle }
 
 const UserNavigator = () => {
+  const insets = useSafeAreaInsets()
+  const dynamicTabBarStyle = getUserTabBarStyle(insets.bottom)
+
   return (
     <Navigator
       initialRouteName="HomeNav"
+      tabBar={(props) => {
+        const focusedRoute = props.state.routes[props.state.index]
+        const focusedDescriptor = props.descriptors[focusedRoute.key]
+        const currentTabBarStyle =
+          (focusedDescriptor?.options?.tabBarStyle as Record<string, any>) || {}
+        const mergedDescriptors = {
+          ...props.descriptors,
+          [focusedRoute.key]: {
+            ...focusedDescriptor,
+            options: {
+              ...focusedDescriptor.options,
+              tabBarStyle: {
+                ...dynamicTabBarStyle,
+                ...currentTabBarStyle,
+              } as ViewStyle,
+            },
+          },
+        }
+        return <BottomTabBar {...props} descriptors={mergedDescriptors} />
+      }}
       screenOptions={({ route }) => {
         const toExclude: (typeof route.name)[] = [
           'ResetPassword',
@@ -53,7 +73,7 @@ const UserNavigator = () => {
                 return null
               }
             : undefined,
-          tabBarStyle: UserTabBarStyle as any,
+          tabBarStyle: dynamicTabBarStyle as any,
           tabBarItemStyle: {
             borderRadius: 20,
             maxWidth: 58,

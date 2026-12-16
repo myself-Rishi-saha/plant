@@ -93,7 +93,10 @@ export const Home = ({
   }, [])
 
   return (
-    <SafeAreaView>
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}
+      edges={['top']}
+    >
       <Styled.Container>
         <FlatList
           data={[]}
@@ -103,7 +106,7 @@ export const Home = ({
             <RefreshControl
               progressBackgroundColor={theme.other.white}
               colors={[theme.primary[500]]}
-              refreshing={loading}
+              refreshing={Boolean(loading)}
               onRefresh={async () => {
                 setLoading(true)
                 await getSpecialOfferProducts()
@@ -114,7 +117,7 @@ export const Home = ({
             />
           }
           contentContainerStyle={[
-            { minHeight: 1060, paddingBottom: bottomTabBarHeight },
+            { minHeight: 1060, paddingBottom: bottomTabBarHeight + 24 },
           ]}
           ListHeaderComponent={() => (
             <>

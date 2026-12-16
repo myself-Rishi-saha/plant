@@ -3,8 +3,6 @@ import {
   Dimensions,
   Image,
   ImageSourcePropType,
-  SafeAreaView,
-  StatusBar,
 } from 'react-native'
 import * as Styled from './Welcome.styles'
 import React, { useEffect, useRef, useState } from 'react'
@@ -13,7 +11,9 @@ import { AuthStackParamList } from 'src/navigators/AuthNavigator/AuthNavigator.t
 import { Button } from 'src/components/Elements/Button'
 import Carousel from 'react-native-reanimated-carousel'
 import Dots from 'react-native-dots-pagination'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { StackScreenProps } from '@react-navigation/stack'
+import { StatusBar } from 'expo-status-bar'
 import { theme } from 'src/styles/theme'
 
 const WelcomeCourselScreens = [
@@ -51,7 +51,7 @@ export const Welcome = ({
 
   return (
     <>
-      <StatusBar />
+      <StatusBar style="light" />
       <Styled.Container>
         <Styled.WelcomeContainer
           style={{
@@ -83,7 +83,7 @@ export const Welcome = ({
             </Styled.WelcomeDescription>
           </Styled.WelcomeInfo>
         </Styled.WelcomeContainer>
-        <SafeAreaView style={{ flex: 1 }}>
+        <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
           <Carousel
             ref={carouselRef}
             width={width}

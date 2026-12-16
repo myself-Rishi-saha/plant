@@ -66,7 +66,7 @@ export const TopUpPaymentMethod = ({
               Top Up Successful!
             </PaymentMethodsStyled.ModalTitle>
             <Styled.ModalDesc>
-              You have successfully top up e-wallet for ${topUpAmount}
+              You have successfully topped up your e-wallet for ₹{Number(topUpAmount).toLocaleString('en-IN')}
             </Styled.ModalDesc>
           </PaymentMethodsStyled.ModalInfo>
           <PaymentMethodsStyled.ModalButtons>
@@ -103,7 +103,7 @@ export const TopUpPaymentMethod = ({
               {item.title}
             </PaymentMethodsStyled.PaymentTitle>
             <PaymentMethodsStyled.PaymentBalance>
-              {item.balance ? `$${item.balance?.toLocaleString()}` : ``}
+              {item.balance ? `₹${Number(item.balance).toLocaleString('en-IN')}` : ``}
             </PaymentMethodsStyled.PaymentBalance>
             <Checkbox
               disableBuiltInState

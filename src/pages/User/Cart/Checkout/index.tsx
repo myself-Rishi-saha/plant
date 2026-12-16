@@ -31,11 +31,13 @@ import { StackScreenProps } from '@react-navigation/stack'
 import { getProductsFromCart } from 'src/api/cart'
 import { productWithQuantityType } from 'src/types/product'
 import { theme } from 'src/styles/theme'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export const Checkout = ({
   navigation,
   route,
 }: StackScreenProps<CartStackParamList, 'Checkout'>) => {
+  const insets = useSafeAreaInsets()
   const [cartProducts, setCartProducts] = useState<
     productWithQuantityType[] | []
   >([])
@@ -150,7 +152,7 @@ export const Checkout = ({
           gap: 24,
           paddingTop: 24,
           paddingHorizontal: 24,
-          paddingBottom: 110,
+          paddingBottom: 120 + insets.bottom,
         }}
         style={{ width: '100%' }}
         ListFooterComponentStyle={{ gap: 24 }}
@@ -229,13 +231,15 @@ export const Checkout = ({
             <Styled.TotalAmountContainer>
               <Styled.TotalAmountRow>
                 <Styled.TotalAmountTitle>Amount</Styled.TotalAmountTitle>
-                <Styled.TotalAmountValue>${totalCost}</Styled.TotalAmountValue>
+                <Styled.TotalAmountValue>
+                  ₹{totalCost?.toLocaleString('en-IN') ?? 0}
+                </Styled.TotalAmountValue>
               </Styled.TotalAmountRow>
               <Styled.TotalAmountRow>
                 <Styled.TotalAmountTitle>Shipping</Styled.TotalAmountTitle>
                 <Styled.TotalAmountValue>
                   {selectedShippingType?.price
-                    ? `$${selectedShippingType?.price}`
+                    ? `₹${selectedShippingType?.price?.toLocaleString('en-IN')}`
                     : `-`}
                 </Styled.TotalAmountValue>
               </Styled.TotalAmountRow>
@@ -244,7 +248,9 @@ export const Checkout = ({
                 <Styled.TotalAmountTitle>Total</Styled.TotalAmountTitle>
                 <Styled.TotalAmountValue>
                   {selectedShippingType?.price && totalCost
-                    ? `$${selectedShippingType?.price + totalCost}`
+                    ? `₹${(
+                        selectedShippingType?.price + totalCost
+                      ).toLocaleString('en-IN')}`
                     : `-`}
                 </Styled.TotalAmountValue>
               </Styled.TotalAmountRow>
@@ -259,11 +265,13 @@ export const Checkout = ({
           borderWidth: 1,
           borderColor: theme.darkColors.dark3,
         }}
-        snapPoints={[110]}
+        snapPoints={[110 + insets.bottom]}
         enableOverDrag={false}
         handleStyle={{ display: 'none' }}
       >
-        <Styled.BottomSheetContainer>
+        <Styled.BottomSheetContainer
+          style={{ paddingBottom: 24 + insets.bottom }}
+        >
           <Button
             shadowProps={{
               style: { borderRadius: 20 },

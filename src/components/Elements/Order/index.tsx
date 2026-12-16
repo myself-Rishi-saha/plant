@@ -21,7 +21,7 @@ export const Order = ({ productInfo, quantity, navigation }: Props) => {
         <Styled.OrderQuantity>Qty = {quantity}</Styled.OrderQuantity>
         {navigation && <Styled.OrderStatus>In Delivery</Styled.OrderStatus>}
         <Styled.OrderInfoBottom>
-          <Styled.OrderPrice>${productInfo.price}</Styled.OrderPrice>
+          <Styled.OrderPrice>₹{productInfo?.price?.toLocaleString('en-IN')}</Styled.OrderPrice>
           {navigation && (
             <Styled.TrackOrderButton
               onPress={() =>

@@ -4,7 +4,6 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
-  SafeAreaView,
   ScrollView,
 } from 'react-native'
 
@@ -14,6 +13,8 @@ import { Loading } from 'src/assets/animations/Loading'
 import { Modal } from 'src/components/Elements/Modal'
 import { PhoneSuccess } from 'src/assets/svg/PhoneSuccess'
 import React from 'react'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { StatusBar } from 'expo-status-bar'
 import { SuccessShield } from 'src/assets/svg/SuccessShield'
 import { updateUserInfo } from 'src/api/auth/User'
 import { useForm } from 'react-hook-form'
@@ -48,7 +49,8 @@ export const ResetPassword = ({ route, navigation }) => {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
+      <StatusBar style="light" />
       <KeyboardAvoidingView
         keyboardVerticalOffset={headerHeight}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -71,6 +73,7 @@ export const ResetPassword = ({ route, navigation }) => {
           contentContainerStyle={{
             alignItems: 'center',
             paddingTop: 71,
+            paddingBottom: 24,
             paddingHorizontal: 24,
             gap: 71,
           }}

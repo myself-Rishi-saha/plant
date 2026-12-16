@@ -33,7 +33,7 @@ export const ChooseAmount = ({
       <Styled.Title>Enter the amount of top up</Styled.Title>
       <Styled.AmountInput
         name="topUpAmount"
-        mask="$999999999"
+        mask="₹999999999"
         type="number"
         control={control}
         placeholder=""
@@ -56,7 +56,7 @@ export const ChooseAmount = ({
             <Styled.AmountChip
               key={index}
               onPress={() => changeCurrentAmount(amount)}
-              text={`$${amount?.toLocaleString()}`}
+              text={`₹${amount?.toLocaleString('en-IN')}`}
               selected={false}
             />
           ))}

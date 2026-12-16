@@ -66,7 +66,7 @@ export const Wallet = ({
           </Styled.TransactionTop>
         </>
       }
-      refreshing={loading}
+      refreshing={Boolean(loading)}
       data={transactions}
       onRefresh={() => {
         getTransactionsAndBalance()

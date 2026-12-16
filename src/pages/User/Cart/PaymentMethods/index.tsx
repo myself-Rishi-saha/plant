@@ -115,7 +115,7 @@ export const PaymentMethods = ({
             />
             <Styled.PaymentTitle>{item.title}</Styled.PaymentTitle>
             <Styled.PaymentBalance>
-              {item.balance ? `$${item.balance?.toLocaleString()}` : ``}
+              {item.balance ? `₹${Number(item.balance).toLocaleString('en-IN')}` : ``}
             </Styled.PaymentBalance>
             <Checkbox
               disableBuiltInState

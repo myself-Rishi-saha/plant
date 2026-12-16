@@ -45,7 +45,7 @@ export const MiniProduct = ({
       <Styled.MiniProductImage source={{ uri: productInfo?.image[0] || '' }} />
       <Styled.MiniProductInfo>
         <Styled.MiniProductName>{productInfo?.name}</Styled.MiniProductName>
-        <Styled.MiniProductPrice>${productInfo?.price}</Styled.MiniProductPrice>
+        <Styled.MiniProductPrice>₹{productInfo?.price?.toLocaleString('en-IN')}</Styled.MiniProductPrice>
         {disableChangeQuantity ? (
           <Styled.MiniProductQuantityValue>
             {quantity}

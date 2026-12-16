@@ -128,9 +128,9 @@ app.post(
         const paymentIntent = event.data.object as Stripe.PaymentIntent
         const userId = paymentIntent.metadata?.user_id
         const purpose = paymentIntent.metadata?.purpose || 'cart'
-        const amountCents =
+        const amountPaise =
           paymentIntent.amount_received || paymentIntent.amount || 0
-        const amountDollars = Number((amountCents / 100).toFixed(2))
+        const amountInr = Number((amountPaise / 100).toFixed(2))
 
         if (!userId) {
           console.warn(
@@ -145,9 +145,9 @@ app.post(
         }
 
         if (purpose === 'top_up') {
-          await handleTopUpSucceeded(userId, amountDollars)
+          await handleTopUpSucceeded(userId, amountInr)
         } else {
-          await handleCartPaymentSucceeded(userId, amountDollars)
+          await handleCartPaymentSucceeded(userId, amountInr)
         }
       }
 
@@ -200,7 +200,7 @@ app.post(
     const purpose: 'cart' | 'top_up' = rawPurpose
 
     try {
-      let amountCents = 0
+      let amountPaise = 0
       const metadata: Record<string, string> = {
         user_id: user.id,
         purpose,
@@ -208,13 +208,13 @@ app.post(
 
       if (purpose === 'top_up') {
         const numericAmount = Number(body.amount)
-        if (!Number.isFinite(numericAmount) || numericAmount < 0.5) {
+        if (!Number.isFinite(numericAmount) || numericAmount < 50) {
           res.status(400).json({
-            error: 'Top-up amount must be a valid number of at least 0.50 USD.',
+            error: 'Top-up amount must be a valid number of at least 50 INR.',
           })
           return
         }
-        amountCents = Math.round(numericAmount * 100)
+        amountPaise = Math.round(numericAmount * 100)
       } else {
         const { data: cartRow, error: cartError } = await supabaseAdmin
           .from('carts')
@@ -254,7 +254,7 @@ app.post(
           priceMap.set(product.id, Number(product.price ?? 0))
         }
 
-        let totalDollars = 0
+        let totalInr = 0
         for (const item of cartItems) {
           const price = priceMap.get(Number(item.id))
           if (price === undefined || !Number.isFinite(price) || price < 0) {
@@ -263,7 +263,7 @@ app.post(
             })
             return
           }
-          totalDollars += price * item.quantity
+          totalInr += price * item.quantity
         }
 
         if (
@@ -297,14 +297,14 @@ app.post(
             return
           }
 
-          totalDollars += Number(shippingType.price ?? 0)
+          totalInr += Number(shippingType.price ?? 0)
           metadata.shipping_type_id = String(shippingId)
         }
 
-        amountCents = Math.round(totalDollars * 100)
-        if (amountCents < 50) {
+        amountPaise = Math.round(totalInr * 100)
+        if (amountPaise < 5000) {
           res.status(400).json({
-            error: 'Order total must be at least 0.50 USD.',
+            error: 'Order total must be at least 50 INR.',
           })
           return
         }
@@ -319,8 +319,8 @@ app.post(
       }
 
       const paymentIntent = await stripe.paymentIntents.create({
-        amount: amountCents,
-        currency: 'usd',
+        amount: amountPaise,
+        currency: 'inr',
         automatic_payment_methods: { enabled: true },
         metadata,
       })
@@ -475,7 +475,7 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
 
 async function handleTopUpSucceeded(
   userId: string,
-  amountDollars: number
+  amountInr: number
 ): Promise<void> {
   if (!supabaseAdmin) return
 
@@ -490,7 +490,7 @@ async function handleTopUpSucceeded(
   }
 
   const currentBalance = Number(balanceRow?.balance ?? 0)
-  const newBalance = Number((currentBalance + amountDollars).toFixed(2))
+  const newBalance = Number((currentBalance + amountInr).toFixed(2))
 
   const { error: upsertError } = await supabaseAdmin
     .from('balances')
@@ -504,7 +504,7 @@ async function handleTopUpSucceeded(
     user_id: userId,
     name: 'Top Up Wallet',
     type: 'Top Ups',
-    amount: amountDollars,
+    amount: amountInr,
     icon: 'wallet',
   })
 
@@ -515,7 +515,7 @@ async function handleTopUpSucceeded(
 
 async function handleCartPaymentSucceeded(
   userId: string,
-  amountDollars: number
+  amountInr: number
 ): Promise<void> {
   if (!supabaseAdmin) return
 
@@ -589,7 +589,7 @@ async function handleCartPaymentSucceeded(
     user_id: userId,
     name: 'Order',
     type: 'Orders',
-    amount: amountDollars,
+    amount: amountInr,
     icon: 'shopping',
   })
 

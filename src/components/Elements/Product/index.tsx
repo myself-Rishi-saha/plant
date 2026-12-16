@@ -57,7 +57,7 @@ export const Product = ({
           {sold_amount || 0} Sold
         </Styled.AmountSoldText>
       </Styled.InfoContainer>
-      <Styled.Price size={size}>$ {price}</Styled.Price>
+      <Styled.Price size={size}>₹ {price?.toLocaleString('en-IN')}</Styled.Price>
     </Styled.Container>
   )
 }

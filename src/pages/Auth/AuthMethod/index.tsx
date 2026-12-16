@@ -1,6 +1,7 @@
 import * as Styled from './AuthMethod.styles'
 
-import { SafeAreaView, StatusBar } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { StatusBar } from 'expo-status-bar'
 
 import { AntDesign } from '@expo/vector-icons'
 import { Button } from 'src/components/Elements/Button'
@@ -22,54 +23,62 @@ export const AuthMethod = ({ navigation }) => {
   }
 
   return (
-    <Styled.Container
-      contentContainerStyle={{
-        display: 'flex',
-        alignItems: 'center',
-        paddingTop: 30,
-        paddingBottom: 30,
-      }}
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}
+      edges={['top', 'bottom']}
     >
-      <Styled.StyledWindowWithSmoke />
-      <Styled.Header>Let’s you in</Styled.Header>
-      <Styled.SocialButtonsContainer>
-        <Styled.SocialLoginButton
-          disabled={loading || true}
-          onPress={() => handleSocialLogin('facebook')}
-        >
-          <FontAwesome5 name="facebook" size={24} color="white" />
+      <StatusBar style="light" />
+      <Styled.Container
+        contentContainerStyle={{
+          display: 'flex',
+          alignItems: 'center',
+          paddingTop: 30,
+          paddingBottom: 30,
+        }}
+      >
+        <Styled.StyledWindowWithSmoke />
+        <Styled.Header>Let’s you in</Styled.Header>
+        <Styled.SocialButtonsContainer>
+          <Styled.SocialLoginButton
+            disabled={loading || true}
+            onPress={() => handleSocialLogin('facebook')}
+          >
+            <FontAwesome5 name="facebook" size={24} color="white" />
 
-          <Styled.SocialLoginText>
-            Continue with Facebook
-          </Styled.SocialLoginText>
-        </Styled.SocialLoginButton>
-        <Styled.SocialLoginButton
-          disabled={loading}
-          onPress={() => handleSocialLogin('google')}
-        >
-          <AntDesign name="google" size={24} color="white" />
-          <Styled.SocialLoginText>Continue with Google</Styled.SocialLoginText>
-        </Styled.SocialLoginButton>
-        <Styled.SocialLoginButton
-          disabled={loading || true}
-          onPress={() => handleSocialLogin('apple')}
-        >
-          <AntDesign name="apple1" size={24} color="black" />
-          <Styled.SocialLoginText>Continue with Apple</Styled.SocialLoginText>
-        </Styled.SocialLoginButton>
-      </Styled.SocialButtonsContainer>
-      <Styled.StyledChoiceSplit />
-      <Button onPress={() => navigation.navigate('Login')} enableShadow>
-        Sign in with password
-      </Button>
-      <Styled.SignupWrap>
-        <Styled.SignupText>Don't have an account?</Styled.SignupText>
-        <Styled.SignupButton
-          onPress={() => navigation.navigate('CreateAccount')}
-        >
-          <Styled.SignupButtonText>Sign up</Styled.SignupButtonText>
-        </Styled.SignupButton>
-      </Styled.SignupWrap>
-    </Styled.Container>
+            <Styled.SocialLoginText>
+              Continue with Facebook
+            </Styled.SocialLoginText>
+          </Styled.SocialLoginButton>
+          <Styled.SocialLoginButton
+            disabled={loading}
+            onPress={() => handleSocialLogin('google')}
+          >
+            <AntDesign name="google" size={24} color="white" />
+            <Styled.SocialLoginText>
+              Continue with Google
+            </Styled.SocialLoginText>
+          </Styled.SocialLoginButton>
+          <Styled.SocialLoginButton
+            disabled={loading || true}
+            onPress={() => handleSocialLogin('apple')}
+          >
+            <AntDesign name="apple1" size={24} color="black" />
+            <Styled.SocialLoginText>Continue with Apple</Styled.SocialLoginText>
+          </Styled.SocialLoginButton>
+        </Styled.SocialButtonsContainer>
+        <Styled.StyledChoiceSplit />
+        <Button onPress={() => navigation.navigate('Login')} enableShadow>
+          Sign in with password
+        </Button>
+        <Styled.SignupWrap>
+          <Styled.SignupText>Don't have an account?</Styled.SignupText>
+          <Styled.SignupButton
+            onPress={() => navigation.navigate('CreateAccount')}
+          >
+            <Styled.SignupButtonText>Sign up</Styled.SignupButtonText>
+          </Styled.SignupButton>
+        </Styled.SignupWrap>
+      </Styled.Container>
+    </SafeAreaView>
   )
 }

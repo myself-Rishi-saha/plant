@@ -84,15 +84,16 @@ export const UserInfo = styled.View`
 `
 
 export const HomeHeader = styled.View`
-  height: 61px;
+  min-height: 61px;
   display: flex;
   gap: 16px;
   flex-direction: row;
   align-items: center;
-  padding: 14px 24px 0px 24px;
+  padding: 12px 24px 8px 24px;
   background-color: ${({ theme }) => theme.darkColors.dark1};
 `
 
 export const Container = styled.View`
   display: flex;
+  flex: 1;
 `

@@ -52,7 +52,7 @@ export const Search = ({
     sortBy: 'Most Recent',
     rating: 0,
   })
-  const [priceRange, setPriceRange] = useState([0, 100])
+  const [priceRange, setPriceRange] = useState([0, 10000])
   const { addProductToFavorites, favoriteProducts } = useContext(AppContext)
   const sheetRef = useRef<BottomSheet>(null)
   const selectedFilters = route.params?.selectedFilters
@@ -185,7 +185,7 @@ export const Search = ({
             sortBy: 'Most Recent',
             offerType: '',
           })
-          setPriceRange([1, 100])
+          setPriceRange([0, 10000])
         }}
         handleSearch={() => {
           handleSubmit((submitData) => handleSearch({ submitData }))()
@@ -247,6 +247,7 @@ export const Search = ({
           ) : (
             <FlatList
               data={data}
+              refreshing={Boolean(loading)}
               onRefresh={() => onPageRefresh()}
               onEndReached={() => nextPage()}
               onEndReachedThreshold={0.1}

@@ -9,6 +9,8 @@ import { Buffer } from 'buffer'
 import GlobalStyle from 'src/styles/GlobalStyle'
 import { PINScreen } from 'src/pages/PINScreen'
 import { RootNavigator } from 'src/navigators/RootNavigator'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { StatusBar } from 'expo-status-bar'
 import { ThemeProvider } from 'styled-components/native'
 import { theme } from 'src/styles/theme'
 
@@ -30,16 +32,21 @@ export default function App() {
   }, [])
 
   return (
-    <ThemeProvider theme={theme}>
-      {isBiometricsComplete || !isBiometricsEnabled ? (
-        <View style={GlobalStyle['*']}>
-          <AppProvider>
-            <RootNavigator />
-          </AppProvider>
-        </View>
-      ) : (
-        <PINScreen onPinComplete={onPinComplete} />
-      )}
-    </ThemeProvider>
+    <SafeAreaProvider
+      style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}
+    >
+      <StatusBar style="light" backgroundColor={theme.darkColors.dark1} />
+      <ThemeProvider theme={theme}>
+        {isBiometricsComplete || !isBiometricsEnabled ? (
+          <View style={GlobalStyle['*']}>
+            <AppProvider>
+              <RootNavigator />
+            </AppProvider>
+          </View>
+        ) : (
+          <PINScreen onPinComplete={onPinComplete} />
+        )}
+      </ThemeProvider>
+    </SafeAreaProvider>
   )
 }

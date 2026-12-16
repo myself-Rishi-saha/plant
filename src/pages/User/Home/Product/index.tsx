@@ -13,6 +13,10 @@ import { Heart } from 'src/assets/svg/Heart'
 import { HomeStackParamList } from 'src/navigators/HomeNavigator/HomeNavigator.types'
 import { Quantity } from 'src/components/Form/Elements/Quantity'
 import { RatingStar } from 'src/assets/svg/RatingStar'
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context'
 import { StackScreenProps } from '@react-navigation/stack'
 import { TouchableOpacity } from 'react-native-gesture-handler'
 import { addProductToCart } from 'src/api/cart'
@@ -23,7 +27,9 @@ export const Product = ({
   route,
   navigation,
 }: StackScreenProps<HomeStackParamList, 'Product'>) => {
-  const width = Dimensions.get('window').width
+  const { width, height } = Dimensions.get('window')
+  const insets = useSafeAreaInsets()
+  const imageHeight = Math.min(390, Math.round(height * 0.43))
   const [productInfo, setProductInfo] = useState<productWithRatingType | null>(
     null
   )
@@ -66,24 +72,35 @@ export const Product = ({
   }
 
   return (
-    <Styled.Container>
-      <Styled.ProductImageContaiener>
-        <Carousel
-          ref={carouselRef}
-          width={width}
-          height={500}
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-          data={productInfo?.image ?? []}
-          scrollAnimationDuration={1000}
-          onSnapToItem={(index) => setFocusedImage(index)}
-          renderItem={({ index, item }) => (
-            <Styled.ProductImage source={{ uri: item }} />
-          )}
-        />
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}
+      edges={['left', 'right']}
+    >
+      <Styled.Container
+        contentContainerStyle={{
+          paddingBottom: Math.max(insets.bottom, 16) + 16,
+        }}
+      >
+        <Styled.ProductImageContaiener>
+          <Carousel
+            ref={carouselRef}
+            width={width}
+            height={imageHeight}
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+            data={productInfo?.image ?? []}
+            scrollAnimationDuration={1000}
+            onSnapToItem={(index) => setFocusedImage(index)}
+            renderItem={({ index, item }) => (
+              <Styled.ProductImage
+                style={{ height: imageHeight }}
+                source={{ uri: item }}
+              />
+            )}
+          />
         <Styled.DotsContainer>
           <Dots
             activeColor={theme.primary[500]}
@@ -135,23 +152,26 @@ export const Product = ({
           <Styled.InfoTitle>Quantity</Styled.InfoTitle>
           <Quantity handleQuantity={handleQuantity} value={quantity} />
         </Styled.QuantityContainer>
-        <Styled.PurchaseContainer>
-          <Styled.PriceContainer>
-            <Styled.PriceTitle>Total price</Styled.PriceTitle>
-            <Styled.PriceValue>${productInfo?.price}</Styled.PriceValue>
-          </Styled.PriceContainer>
-          <Button
-            shadowProps={{ containerStyle: { flex: 1 } }}
-            enableShadow={true}
-            onPress={() => handleAddProductToCart()}
-          >
-            <Styled.ButtonContent>
-              <Bag fill={theme.other.white} />
-              <Styled.PurchaseText>Add to Cart</Styled.PurchaseText>
-            </Styled.ButtonContent>
-          </Button>
-        </Styled.PurchaseContainer>
-      </Styled.ProductInfoContainer>
-    </Styled.Container>
+          <Styled.PurchaseContainer>
+            <Styled.PriceContainer>
+              <Styled.PriceTitle>Total price</Styled.PriceTitle>
+              <Styled.PriceValue>
+                ₹{productInfo?.price?.toLocaleString('en-IN') ?? 0}
+              </Styled.PriceValue>
+            </Styled.PriceContainer>
+            <Button
+              shadowProps={{ containerStyle: { flex: 1 } }}
+              enableShadow={true}
+              onPress={() => handleAddProductToCart()}
+            >
+              <Styled.ButtonContent>
+                <Bag fill={theme.other.white} />
+                <Styled.PurchaseText>Add to Cart</Styled.PurchaseText>
+              </Styled.ButtonContent>
+            </Button>
+          </Styled.PurchaseContainer>
+        </Styled.ProductInfoContainer>
+      </Styled.Container>
+    </SafeAreaView>
   )
 }

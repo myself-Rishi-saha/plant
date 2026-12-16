@@ -31,7 +31,7 @@ export const Notifications = () => {
       data={data}
       keyExtractor={(item, index) => item?.date ?? String(index)}
       onRefresh={() => onPageRefresh()}
-      refreshing={loading}
+      refreshing={Boolean(loading)}
       contentContainerStyle={{
         minHeight: screenHeight - headerHeight - 70,
         padding: 20,

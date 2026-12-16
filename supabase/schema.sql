@@ -616,10 +616,10 @@ insert into public."paymentMethods" (id, title, icon_name, color) values
 on conflict (id) do nothing;
 
 insert into public."shippingTypes" (id, title, price, estimated_arrival_time, icon_name) values
-  (1, 'Economy', 10, 'Est. Arrival, Dec 20-23', 'truck-outline'),
-  (2, 'Regular', 15, 'Est. Arrival, Dec 19-21', 'truck'),
-  (3, 'Cargo', 20, 'Est. Arrival, Dec 18-20', 'truck-fast'),
-  (4, 'Express', 30, 'Est. Arrival, Dec 17-18', 'flash')
+  (1, 'Economy', 850, 'Est. Arrival, Dec 20-23', 'truck-outline'),
+  (2, 'Regular', 1275, 'Est. Arrival, Dec 19-21', 'truck'),
+  (3, 'Cargo', 1700, 'Est. Arrival, Dec 18-20', 'truck-fast'),
+  (4, 'Express', 2550, 'Est. Arrival, Dec 17-18', 'flash')
 on conflict (id) do nothing;
 
 insert into public.notification_types (id, title, "desc", icon_name) values
@@ -639,7 +639,7 @@ insert into public.products (id, name, description, price, image, offer_type, ty
     1,
     'Monstera Deliciosa',
     'Lush tropical Swiss cheese plant with iconic split leaves. Thrives in bright, indirect sunlight.',
-    35,
+    2975,
     array[
       'https://images.unsplash.com/photo-1614594975525-e45190c55d0b?w=800',
       'https://images.unsplash.com/photo-1545241047-6083a3684587?w=800'
@@ -652,7 +652,7 @@ insert into public.products (id, name, description, price, image, offer_type, ty
     2,
     'Aloe Vera',
     'Hardy, low-maintenance succulent prized for its soothing gel and architectural silhouette.',
-    18,
+    1530,
     array[
       'https://images.unsplash.com/photo-1509423350716-97f9360b4e09?w=800',
       'https://images.unsplash.com/photo-1596547609652-9cf5d8d76921?w=800'
@@ -665,7 +665,7 @@ insert into public.products (id, name, description, price, image, offer_type, ty
     3,
     'Areca Palm',
     'Graceful air-purifying indoor palm with feathery fronds that add a resort feel to living spaces.',
-    48,
+    4080,
     array[
       'https://images.unsplash.com/photo-1612363148951-15f16817648f?w=800'
     ],
@@ -677,7 +677,7 @@ insert into public.products (id, name, description, price, image, offer_type, ty
     4,
     'Golden Barrel Cactus',
     'Sculptural desert cactus with golden spines, ideal for sunny windowsills and minimal watering.',
-    24,
+    2040,
     array[
       'https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=800'
     ],
@@ -689,7 +689,7 @@ insert into public.products (id, name, description, price, image, offer_type, ty
     5,
     'Monstera Adansonii',
     'Compact trailing Swiss cheese vine great for shelves and hanging planters.',
-    29,
+    2465,
     array[
       'https://images.unsplash.com/photo-1600411833196-7c1f6b1a8b90?w=800'
     ],
@@ -701,7 +701,7 @@ insert into public.products (id, name, description, price, image, offer_type, ty
     6,
     'Parlor Palm',
     'Classic pet-friendly indoor palm that tolerates lower light levels effortlessly.',
-    32,
+    2720,
     array[
       'https://images.unsplash.com/photo-1598880940080-ff9a29891b85?w=800'
     ],

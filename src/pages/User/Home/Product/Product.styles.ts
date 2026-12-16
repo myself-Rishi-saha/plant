@@ -89,6 +89,8 @@ export const InfoBottomBar = styled.View`
 export const ProductTitle = styled.Text`
   ${HeadingThree}
   color: ${({ theme }) => theme.other.white};
+  flex: 1;
+  padding-right: 12px;
 `
 
 export const InfoTopBar = styled.View`
@@ -121,9 +123,11 @@ export const ProductImageContaiener = styled.View`
 
 export const ProductImage = styled.Image`
   width: 100%;
-  height: 500px;
   object-fit: contain;
   background-color: ${({ theme }) => theme.darkColors.dark3};
 `
 
-export const Container = styled.ScrollView``
+export const Container = styled.ScrollView`
+  flex: 1;
+  background-color: ${({ theme }) => theme.darkColors.dark1};
+`

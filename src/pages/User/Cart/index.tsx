@@ -24,11 +24,13 @@ import { RemoveItemSheet } from './components/RemoveItemSheet'
 import { Shadow } from 'react-native-shadow-2'
 import { StackScreenProps } from '@react-navigation/stack'
 import { theme } from 'src/styles/theme'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export const Cart = ({
   navigation,
   route,
 }: StackScreenProps<CartStackParamList, 'Cart'>) => {
+  const insets = useSafeAreaInsets()
   const sheetRef = useRef<BottomSheetModalMethods>(null)
   const [selectedProduct, setSelectedProduct] =
     useState<productWithQuantityType | null>(null)
@@ -194,7 +196,7 @@ export const Cart = ({
           gap: 24,
           display: 'flex',
           paddingTop: 20,
-          paddingBottom: 50,
+          paddingBottom: 120 + insets.bottom,
         }}
       >
         {cartProducts.length > 0 ? (
@@ -230,14 +232,18 @@ export const Cart = ({
             borderWidth: 1,
             borderColor: theme.darkColors.dark3,
           }}
-          snapPoints={[110]}
+          snapPoints={[110 + insets.bottom]}
           enableOverDrag={false}
           handleStyle={{ display: 'none' }}
         >
-          <Styled.BottomSheetContainer>
+          <Styled.BottomSheetContainer
+            style={{ paddingBottom: insets.bottom }}
+          >
             <Styled.TotalPrice>
               <Styled.TotalPriceLabel>Total Price</Styled.TotalPriceLabel>
-              <Styled.TotalPriceValue>${totalCost}</Styled.TotalPriceValue>
+              <Styled.TotalPriceValue>
+                ₹{totalCost?.toLocaleString('en-IN') ?? 0}
+              </Styled.TotalPriceValue>
             </Styled.TotalPrice>
             <Styled.CheckoutButton
               shadowProps={{

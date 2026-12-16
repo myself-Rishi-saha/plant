@@ -79,7 +79,7 @@ export const ChooseShipping = ({
                 {calculateEtaDate(item.estimated_arrival_time)}
               </Styled.ShippingTypeDesc>
             </Styled.ShippingTypeInfo>
-            <Styled.ShippingTypePrice>${item.price}</Styled.ShippingTypePrice>
+            <Styled.ShippingTypePrice>₹{item.price?.toLocaleString('en-IN')}</Styled.ShippingTypePrice>
             <Checkbox
               disableBuiltInState
               isChecked={selectedShippingType?.title === item.title}

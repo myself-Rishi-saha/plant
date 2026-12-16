@@ -5,7 +5,7 @@ import {
 } from '@react-navigation/native'
 import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native'
 
-import { UserTabBarStyle } from 'src/navigators/UserNavigator'
+import { UserTabBarStyle } from 'src/constants/tabBarStyle'
 import { ViewStyle } from 'react-native'
 
 interface Props {

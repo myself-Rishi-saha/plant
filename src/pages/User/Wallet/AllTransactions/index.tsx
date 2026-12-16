@@ -21,7 +21,7 @@ export const AllTransactions = () => {
     <FlatList
       contentContainerStyle={{ padding: 20, gap: 24 }}
       data={data}
-      refreshing={loading}
+      refreshing={Boolean(loading)}
       onEndReached={() => {
         nextPage()
       }}

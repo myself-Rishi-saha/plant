@@ -20,7 +20,7 @@ export const Payments = () => {
     <FlatList
       contentContainerStyle={{ padding: 20, gap: 30 }}
       data={data}
-      refreshing={loading}
+      refreshing={Boolean(loading)}
       onEndReached={() => nextPage()}
       onEndReachedThreshold={0.1}
       onRefresh={() => onPageRefresh()}
@@ -37,7 +37,7 @@ export const Payments = () => {
             {item.title}
           </PaymentMethodsStyled.PaymentTitle>
           <PaymentMethodsStyled.PaymentBalance>
-            {item.balance ? `$${item.balance?.toLocaleString()}` : ``}
+            {item.balance ? `₹${Number(item.balance).toLocaleString('en-IN')}` : ``}
           </PaymentMethodsStyled.PaymentBalance>
           <Styled.PaymentStatus>Connected</Styled.PaymentStatus>
         </PaymentMethodsStyled.PaymentMiniCard>

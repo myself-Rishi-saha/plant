@@ -87,9 +87,9 @@ export const FiltersSheet = ({
           key={`${reseting}`}
           containerStyle={{ marginHorizontal: 24 }}
           maximumTrackTintColor={theme.other.white}
-          maximumValue={100}
+          maximumValue={10000}
           minimumTrackTintColor={theme.primary[500]}
-          minimumValue={1}
+          minimumValue={0}
           value={priceRange}
           thumbStyle={{
             backgroundColor: theme.other.white,
@@ -98,12 +98,12 @@ export const FiltersSheet = ({
             height: 20,
             borderColor: theme.primary[500],
           }}
-          step={1}
+          step={100}
           onValueChange={(filterValue) => handlePriceRange(filterValue)}
           thumbTintColor={theme.other.white}
           renderBelowThumbComponent={(index, value) => (
             <Styled.PriceRangeDesc value={value}>
-              ${value}
+              ₹{value}
             </Styled.PriceRangeDesc>
           )}
         />

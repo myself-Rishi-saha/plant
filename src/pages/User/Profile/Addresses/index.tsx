@@ -27,7 +27,7 @@ export const Addresses = ({
 
   return (
     <FlatList
-      refreshing={loading}
+      refreshing={Boolean(loading)}
       contentContainerStyle={{ padding: 20, gap: 30, flexGrow: 1 }}
       data={data}
       onRefresh={() => onPageRefresh()}

@@ -23,7 +23,7 @@ export const Transaction = ({
           <Styled.TransactionName>
             {name === 'Order' ? `Order #${id}` : name}
           </Styled.TransactionName>
-          <Styled.TransactionPrice>${amount}</Styled.TransactionPrice>
+          <Styled.TransactionPrice>₹{amount?.toLocaleString('en-IN')}</Styled.TransactionPrice>
         </Styled.TransactionInfoTop>
         <Styled.TransactionInfoBottom>
           <Styled.TransactionDate>
