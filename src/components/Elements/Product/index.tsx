@@ -26,6 +26,7 @@ export const Product = ({
   ...props
 }: Props) => {
   const navigation = useNavigation<StackNavigationProp<HomeStackParamList>>()
+  if (!product) return null
   const { image, id, name, average_rating, price, sold_amount } = product
 
   return (
@@ -35,7 +36,10 @@ export const Product = ({
       onPress={() => navigation.navigate('Product', { id })}
     >
       <Styled.ImageContainer>
-        <Styled.ProductImage size={size} source={{ uri: image[0] }} />
+        <Styled.ProductImage
+          size={size}
+          source={image?.[0] ? { uri: image[0] } : undefined}
+        />
         <Styled.HeartButton onPress={() => handleAddToFavorites(product)}>
           <Styled.StyledHeart
             width={size === 'large' ? '24' : '15'}

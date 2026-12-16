@@ -21,9 +21,8 @@ export const getProducts = async ({
 }
 
 export const getProduct = async ({ id }: getProductParams) => {
-  const { data, error } = await supabase
-    .rpc('get_product', { product_id: id })
-    .maybeSingle()
+  if (!id) return { data: null, error: null }
+  const { data, error } = await supabase.rpc('get_product', { product_id: id })
 
-  return { data, error }
+  return { data: Array.isArray(data) ? data[0] ?? null : data, error }
 }

@@ -70,12 +70,15 @@ export const RootNavigator = () => {
 
   useEffect(() => {
     const checkUserMetaData = async () => {
-      if (navigationIsReady && !!user?.user_metadata && !!session) {
-        for (const key in user?.user_metadata) {
-          if (
-            user?.user_metadata?.[key] === null ||
-            !user?.user_metadata?.[key]
-          ) {
+      if (navigationIsReady && !!user?.user_metadata?.id && !!session) {
+        const requiredFields = [
+          'full_name',
+          'nickname',
+          'date_of_birth',
+          'gender',
+        ]
+        for (const key of requiredFields) {
+          if (!user?.user_metadata?.[key]) {
             navigationRef?.current?.navigate('FillProfile')
             return
           }

@@ -77,7 +77,7 @@ export const Product = ({
             justifyContent: 'center',
             alignItems: 'center',
           }}
-          data={productInfo?.image}
+          data={productInfo?.image ?? []}
           scrollAnimationDuration={1000}
           onSnapToItem={(index) => setFocusedImage(index)}
           renderItem={({ index, item }) => (
@@ -91,7 +91,7 @@ export const Product = ({
             alignDotsOnXAxis
             activeDotWidth={32}
             active={focusedImage}
-            length={productInfo?.image?.length}
+            length={productInfo?.image?.length ?? 0}
           />
         </Styled.DotsContainer>
       </Styled.ProductImageContaiener>

@@ -47,6 +47,7 @@ export const AppProvider = ({ children }) => {
   }
 
   const addProductToFavorites = (product: productType) => {
+    if (!product?.id) return
     setFavoriteProducts((products) => {
       let newProducts = new Map(products)
       if (!!products.get(product.id)) {

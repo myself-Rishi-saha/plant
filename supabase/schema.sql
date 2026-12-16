@@ -305,7 +305,7 @@ as $$
     round(coalesce(avg(r.rating), 0), 1) as average_rating
   from public.products p
   left join public.reviews r on r.product_id = p.id
-  where p.id = product_id
+  where p.id = get_product.product_id
   group by p.id;
 $$;
 
@@ -334,9 +334,9 @@ begin
   current_items := coalesce(current_items, '[]'::jsonb);
 
   for item in select * from jsonb_array_elements(current_items) loop
-    if (item->>'id')::bigint = product_id then
+    if (item->>'id')::bigint = add_to_cart.product_id then
       updated_items := updated_items || jsonb_build_array(
-        jsonb_build_object('id', product_id, 'quantity', (item->>'quantity')::int + greatest(quantity, 1))
+        jsonb_build_object('id', add_to_cart.product_id, 'quantity', (item->>'quantity')::int + greatest(add_to_cart.quantity, 1))
       );
       found := true;
     else
@@ -346,7 +346,7 @@ begin
 
   if not found then
     updated_items := updated_items || jsonb_build_array(
-      jsonb_build_object('id', product_id, 'quantity', greatest(quantity, 1))
+      jsonb_build_object('id', add_to_cart.product_id, 'quantity', greatest(add_to_cart.quantity, 1))
     );
   end if;
 
@@ -407,14 +407,14 @@ begin
   current_items := coalesce(current_items, '[]'::jsonb);
 
   for item in select * from jsonb_array_elements(current_items) loop
-    if (item->>'id')::bigint = product_id then
-      if type = 'add' then
+    if (item->>'id')::bigint = update_product_quantity.product_id then
+      if update_product_quantity.type = 'add' then
         new_qty := (item->>'quantity')::int + 1;
       else
         new_qty := greatest((item->>'quantity')::int - 1, 1);
       end if;
       updated_items := updated_items || jsonb_build_array(
-        jsonb_build_object('id', product_id, 'quantity', new_qty)
+        jsonb_build_object('id', update_product_quantity.product_id, 'quantity', new_qty)
       );
     else
       updated_items := updated_items || jsonb_build_array(item);
@@ -422,7 +422,7 @@ begin
   end loop;
 
   update public.carts set products = updated_items where user_id = uid;
-  return jsonb_build_object('id', product_id, 'quantity', new_qty);
+  return jsonb_build_object('id', update_product_quantity.product_id, 'quantity', new_qty);
 end;
 $$;
 
@@ -444,7 +444,7 @@ begin
     (
       select jsonb_agg(elem)
       from jsonb_array_elements(coalesce(products, '[]'::jsonb)) as elem
-      where (elem->>'id')::bigint <> product_id
+      where (elem->>'id')::bigint <> delete_product_from_cart.product_id
     ),
     '[]'::jsonb
   )
@@ -529,17 +529,17 @@ begin
     raise exception 'Not authenticated';
   end if;
 
-  if amount is null or amount <= 0 then
+  if add_to_balance.amount is null or add_to_balance.amount <= 0 then
     raise exception 'Amount must be positive';
   end if;
 
   insert into public.balances (user_id, balance)
-  values (uid, amount)
+  values (uid, add_to_balance.amount)
   on conflict (user_id) do update
   set balance = coalesce(public.balances.balance, 0) + excluded.balance;
 
   insert into public.transactions (user_id, name, type, amount, icon)
-  values (uid, 'Top Up Wallet', 'Top Ups', amount, 'wallet');
+  values (uid, 'Top Up Wallet', 'Top Ups', add_to_balance.amount, 'wallet');
 
   return true;
 end;

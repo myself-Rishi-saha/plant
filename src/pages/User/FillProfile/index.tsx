@@ -10,11 +10,10 @@ import { Calendar } from 'src/assets/svg/Calendar'
 import DateTimePicker from '@react-native-community/datetimepicker'
 import { EmptyProfile } from 'src/assets/svg/EmptyProfile'
 import { FontAwesome } from '@expo/vector-icons'
-import { Image } from 'react-native'
+import { Image, TouchableOpacity, View } from 'react-native'
 import { Input } from 'src/components/Form/Elements/Inputs'
 import { Select } from 'src/components/Form/Elements/Select'
 import { StackScreenProps } from '@react-navigation/stack'
-import { TouchableOpacity } from 'react-native'
 import { UserBottomStackParamList } from 'src/navigators/UserNavigator/UserNavigator.types'
 import { decode } from 'base64-arraybuffer'
 import { theme } from 'src/styles/theme'
@@ -104,7 +103,12 @@ export const FillProfile = ({
               }
             : undefined,
           date_of_birth: date_of_birth ? new Date(date_of_birth) : undefined,
-          gender: Number(gender) ? `${gender}` : null,
+          gender:
+            typeof gender === 'object' && gender !== null
+              ? `${(gender as { id?: number }).id}`
+              : Number(gender)
+              ? `${gender}`
+              : null,
         })
       }
     }
@@ -200,18 +204,20 @@ export const FillProfile = ({
         style={{ width: '100%' }}
         onPress={() => setIsDatepickerOpen(true)}
       >
-        <Input
-          name={'date_of_birth'}
-          rightIcon={<Calendar />}
-          control={control}
-          placeholder="Date of Birth"
-          rules={{ required: 'Enter a Date of Birth' }}
-          errors={errors}
-          inputProps={{
-            editable: false,
-            focusable: false,
-          }}
-        />
+        <View pointerEvents="none" style={{ width: '100%' }}>
+          <Input
+            name={'date_of_birth'}
+            rightIcon={<Calendar />}
+            control={control}
+            placeholder="Date of Birth"
+            rules={{ required: 'Enter a Date of Birth' }}
+            errors={errors}
+            inputProps={{
+              editable: false,
+              focusable: false,
+            }}
+          />
+        </View>
       </TouchableOpacity>
       <Select
         errors={errors}
