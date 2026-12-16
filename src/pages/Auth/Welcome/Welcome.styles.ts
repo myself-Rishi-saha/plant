@@ -10,10 +10,12 @@ export const ButtonContainer = styled.View`
 `
 
 export const DotsContainer = styled.View`
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  padding-top: 10px;
-  padding-bottom: 20px;
+  gap: 6px;
+  padding-top: 12px;
+  padding-bottom: 24px;
 `
 
 export const CarouselWrapper = styled.View`

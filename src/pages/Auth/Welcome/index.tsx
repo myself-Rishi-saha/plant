@@ -5,6 +5,7 @@ import {
   Image,
   ImageSourcePropType,
   LayoutChangeEvent,
+  View,
 } from 'react-native'
 import * as Styled from './Welcome.styles'
 import React, { useEffect, useRef, useState } from 'react'
@@ -12,7 +13,6 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AuthStackParamList } from 'src/navigators/AuthNavigator/AuthNavigator.types'
 import { Button } from 'src/components/Elements/Button'
-import Dots from 'react-native-dots-pagination'
 import { StackScreenProps } from '@react-navigation/stack'
 import { StatusBar } from 'expo-status-bar'
 import { theme } from 'src/styles/theme'
@@ -167,19 +167,22 @@ export const Welcome = ({
           </Styled.CarouselWrapper>
 
           <Styled.DotsContainer>
-            <Dots
-              activeColor={theme.primary[500]}
-              passiveColor={theme.darkColors.dark3}
-              alignDotsOnXAxis
-              activeDotWidth={32}
-              activeDotHeight={8}
-              passiveDotWidth={8}
-              passiveDotHeight={8}
-              marginHorizontal={3}
-              paddingVertical={0}
-              active={focusedImage}
-              length={WelcomeCarouselScreens.length}
-            />
+            {WelcomeCarouselScreens.map((_, index) => {
+              const active = index === focusedImage
+              return (
+                <View
+                  key={index}
+                  style={{
+                    width: active ? 32 : 8,
+                    height: 8,
+                    borderRadius: 4,
+                    backgroundColor: active
+                      ? theme.primary[500]
+                      : theme.darkColors.dark3,
+                  }}
+                />
+              )
+            })}
           </Styled.DotsContainer>
 
           <Styled.ButtonContainer>

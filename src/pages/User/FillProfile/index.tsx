@@ -247,6 +247,135 @@ export const FillProfile = ({
         </Styled.SuccessModal>
       </Modal>
 
+      <RNModal
+        visible={countryPickerOpen}
+        transparent
+        statusBarTranslucent
+        animationType="slide"
+        onRequestClose={() => setCountryPickerOpen(false)}
+      >
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.65)',
+            justifyContent: 'flex-end',
+          }}
+        >
+          <View
+            style={{
+              maxHeight: '72%',
+              backgroundColor: theme.darkColors.dark2,
+              borderTopLeftRadius: 28,
+              borderTopRightRadius: 28,
+              paddingHorizontal: 20,
+              paddingTop: 18,
+              paddingBottom: 24,
+              gap: 14,
+            }}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <Text
+                style={{
+                  color: theme.other.white,
+                  fontSize: 18,
+                  fontWeight: '700',
+                }}
+              >
+                Select Country Code
+              </Text>
+              <TouchableOpacity
+                onPress={() => setCountryPickerOpen(false)}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              >
+                <Ionicons name="close" size={24} color={theme.greyscale[300]} />
+              </TouchableOpacity>
+            </View>
+
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                backgroundColor: theme.darkColors.dark3,
+                borderRadius: 14,
+                paddingHorizontal: 14,
+                height: 46,
+                gap: 10,
+              }}
+            >
+              <Ionicons name="search" size={18} color={theme.greyscale[400]} />
+              <TextInput
+                value={countrySearch}
+                onChangeText={setCountrySearch}
+                placeholder="Search country or +code"
+                placeholderTextColor={theme.greyscale[500]}
+                style={{
+                  flex: 1,
+                  color: theme.other.white,
+                  fontSize: 14,
+                }}
+              />
+            </View>
+
+            <FlatList
+              data={filteredCountries}
+              keyExtractor={(item) => item.code}
+              keyboardShouldPersistTaps="handled"
+              renderItem={({ item }) => {
+                const isSelected = item.code === selectedCountry.code
+                return (
+                  <TouchableOpacity
+                    onPress={() => {
+                      setSelectedCountry(item)
+                      setCountryPickerOpen(false)
+                    }}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      paddingVertical: 12,
+                      paddingHorizontal: 10,
+                      borderRadius: 12,
+                      backgroundColor: isSelected
+                        ? `${theme.primary[500]}1A`
+                        : 'transparent',
+                      gap: 12,
+                    }}
+                  >
+                    <Text style={{ fontSize: 22 }}>{item.flag}</Text>
+                    <Text
+                      style={{
+                        flex: 1,
+                        color: theme.other.white,
+                        fontSize: 15,
+                        fontWeight: isSelected ? '700' : '500',
+                      }}
+                    >
+                      {item.name}
+                    </Text>
+                    <Text
+                      style={{
+                        color: isSelected
+                          ? theme.primary[500]
+                          : theme.greyscale[300],
+                        fontSize: 14,
+                        fontWeight: '600',
+                      }}
+                    >
+                      {item.dialCode}
+                    </Text>
+                  </TouchableOpacity>
+                )
+              }}
+            />
+          </View>
+        </View>
+      </RNModal>
+
       <KeyboardAvoidingView
         keyboardVerticalOffset={headerHeight}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -410,142 +539,6 @@ export const FillProfile = ({
               }}
               errors={errors}
             />
-
-            <RNModal
-              visible={countryPickerOpen}
-              transparent
-              animationType="slide"
-              onRequestClose={() => setCountryPickerOpen(false)}
-            >
-              <View
-                style={{
-                  flex: 1,
-                  backgroundColor: 'rgba(0,0,0,0.65)',
-                  justifyContent: 'flex-end',
-                }}
-              >
-                <View
-                  style={{
-                    maxHeight: '72%',
-                    backgroundColor: theme.darkColors.dark2,
-                    borderTopLeftRadius: 28,
-                    borderTopRightRadius: 28,
-                    paddingHorizontal: 20,
-                    paddingTop: 18,
-                    paddingBottom: 24,
-                    gap: 14,
-                  }}
-                >
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                    }}
-                  >
-                    <Text
-                      style={{
-                        color: theme.other.white,
-                        fontSize: 18,
-                        fontWeight: '700',
-                      }}
-                    >
-                      Select Country Code
-                    </Text>
-                    <TouchableOpacity
-                      onPress={() => setCountryPickerOpen(false)}
-                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                    >
-                      <Ionicons
-                        name="close"
-                        size={24}
-                        color={theme.greyscale[300]}
-                      />
-                    </TouchableOpacity>
-                  </View>
-
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      backgroundColor: theme.darkColors.dark3,
-                      borderRadius: 14,
-                      paddingHorizontal: 14,
-                      height: 46,
-                      gap: 10,
-                    }}
-                  >
-                    <Ionicons
-                      name="search"
-                      size={18}
-                      color={theme.greyscale[400]}
-                    />
-                    <TextInput
-                      value={countrySearch}
-                      onChangeText={setCountrySearch}
-                      placeholder="Search country or +code"
-                      placeholderTextColor={theme.greyscale[500]}
-                      style={{
-                        flex: 1,
-                        color: theme.other.white,
-                        fontSize: 14,
-                      }}
-                    />
-                  </View>
-
-                  <FlatList
-                    data={filteredCountries}
-                    keyExtractor={(item) => item.code}
-                    keyboardShouldPersistTaps="handled"
-                    renderItem={({ item }) => {
-                      const isSelected = item.code === selectedCountry.code
-                      return (
-                        <TouchableOpacity
-                          onPress={() => {
-                            setSelectedCountry(item)
-                            setCountryPickerOpen(false)
-                          }}
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            paddingVertical: 12,
-                            paddingHorizontal: 10,
-                            borderRadius: 12,
-                            backgroundColor: isSelected
-                              ? `${theme.primary[500]}1A`
-                              : 'transparent',
-                            gap: 12,
-                          }}
-                        >
-                          <Text style={{ fontSize: 22 }}>{item.flag}</Text>
-                          <Text
-                            style={{
-                              flex: 1,
-                              color: theme.other.white,
-                              fontSize: 15,
-                              fontWeight: isSelected ? '700' : '500',
-                            }}
-                          >
-                            {item.name}
-                          </Text>
-                          <Text
-                            style={{
-                              color: isSelected
-                                ? theme.primary[500]
-                                : theme.greyscale[300],
-                              fontSize: 14,
-                              fontWeight: '600',
-                            }}
-                          >
-                            {item.dialCode}
-                          </Text>
-                        </TouchableOpacity>
-                      )
-                    }}
-                  />
-                </View>
-              </View>
-            </RNModal>
 
             <Select
               errors={errors}

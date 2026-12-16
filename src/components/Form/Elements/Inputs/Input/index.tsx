@@ -63,7 +63,7 @@ export const Input = ({
           rightIcon={!!rightIcon}
           {...inputWrapProps}
         >
-          {leftIcon && <Styled.IconWrap>{leftIcon}</Styled.IconWrap>}
+          {leftIcon && <Styled.LeftIconWrap>{leftIcon}</Styled.LeftIconWrap>}
           <Controller
             control={control}
             {...props}

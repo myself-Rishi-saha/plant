@@ -2,19 +2,27 @@ import { MaskedTextInput } from 'react-native-mask-text'
 import styled from 'styled-components/native'
 
 export const IconWrap = styled.View`
-  flex: 1;
+  flex-shrink: 0;
   padding-right: 20px;
 `
 
+export const LeftIconWrap = styled.View`
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+`
+
 export const StyledMaskedTextInput = styled(MaskedTextInput)`
-  width: 100%;
+  flex: 1;
+  min-width: 0px;
   color: ${({ theme }) => theme.other.white};
   font-size: 14px;
 `
 
 export const StyledInput = styled.TextInput`
   font-size: 14px;
-  width: 100%;
+  flex: 1;
+  min-width: 0px;
   color: ${({ theme }) => theme.greyscale[50]};
 `
 
@@ -25,8 +33,9 @@ export const InputWrap = styled.View<{
   display: flex;
   flex-direction: row;
   align-items: center;
-  flex: 100;
-  gap: 14px;
+  flex: 1;
+  min-width: 0px;
+  gap: 12px;
 
   padding-right: 20px;
   padding-left: 20px;
