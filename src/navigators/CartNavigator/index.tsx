@@ -5,6 +5,7 @@ import { Cart } from 'src/pages/User/Cart'
 import { CartStackParamList } from './CartNavigator.types'
 import { Checkout } from 'src/pages/User/Cart/Checkout'
 import { ChooseShipping } from 'src/pages/User/Cart/ChooseShipping'
+import { EditAddress } from 'src/pages/User/Profile/EditAddress'
 import { HeaderActions } from 'src/components/Elements/HeaderActions'
 import { Ionicons } from '@expo/vector-icons'
 import { Logo } from 'src/assets/svg/Leaf'
@@ -21,6 +22,7 @@ const routesWithoutTabs = [
   'Checkout',
   'ChooseShipping',
   'ShippingAddress',
+  'EditAddress',
   'AddPromo',
   'PaymentMethods',
 ]
@@ -66,6 +68,13 @@ const CartNavigator = (props) => {
         }}
         name="ShippingAddress"
         component={ShippingAddress}
+      />
+      <Screen
+        options={{
+          title: 'Add New Address',
+        }}
+        name="EditAddress"
+        component={EditAddress}
       />
       <Screen
         options={{

@@ -24,6 +24,10 @@ export type CartStackParamList = {
   ShippingAddress: {
     ShippingAddress?: ShippingAddressType
   }
+  EditAddress: {
+    id?: number
+    type: 'edit' | 'add'
+  }
   AddPromo: {
     selectedPromo?: PromoOfferType | null
   }

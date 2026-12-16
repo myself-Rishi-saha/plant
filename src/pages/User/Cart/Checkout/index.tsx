@@ -30,6 +30,7 @@ import { ShippingAddressType } from 'src/types/shippingAddress'
 import { ShippingTypeType } from 'src/types/shippingTypes'
 import { StackScreenProps } from '@react-navigation/stack'
 import { getProductsFromCart } from 'src/api/cart'
+import { getShippingAddresses } from 'src/api/shippingAddresses'
 import { productWithQuantityType } from 'src/types/product'
 import { theme } from 'src/styles/theme'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -53,7 +54,7 @@ export const Checkout = ({
   )
   const [promoCodeInput, setPromoCodeInput] = useState('')
   const slideInAnim = useRef(new Animated.Value(-200)).current
-  const { setModalErrorText } = useContext(AppContext)
+  const { user, setModalErrorText } = useContext(AppContext)
   const Params = route.params
 
   const slidInAnimationHandler = useMemo(() => {
@@ -149,8 +150,19 @@ export const Checkout = ({
 
   useEffect(() => {
     getCartProducts()
-    console.log('getting')
-  }, [])
+    if (user?.id) {
+      getShippingAddresses({ userId: user.id, limit: 1 }).then(({ data }) => {
+                if (data && data.length > 0) {
+                  const firstValid = data.find(
+                    (addr) => Boolean(addr.title?.trim() || addr.address?.trim())
+                  )
+                  if (firstValid) {
+                    setSelectedShippingAddress((prev) => prev || firstValid)
+                  }
+                }
+      })
+    }
+  }, [user?.id])
 
   const handlePromoCodeSubmit = () => {
     const trimmed = promoCodeInput.trim().toLowerCase()
@@ -225,17 +237,19 @@ export const Checkout = ({
                 endColor={`${theme.primary[500]}20`}
               >
                 <Styled.ShippingInfoIcon>
-                  <Ionicons name="ios-location-sharp" size={20} color="white" />
+                  <Ionicons name="location-sharp" size={20} color="white" />
                 </Styled.ShippingInfoIcon>
               </Shadow>
               <Styled.ShippingInfo>
-                {selectedShippingAddress?.title ? (
+                {selectedShippingAddress?.title ||
+                selectedShippingAddress?.address ? (
                   <>
                     <Styled.ShippingInfoTitle>
-                      {selectedShippingAddress?.title}
+                      {selectedShippingAddress?.title?.trim() ||
+                        'Shipping Address'}
                     </Styled.ShippingInfoTitle>
                     <Styled.ShippingInfoAddress>
-                      {selectedShippingAddress?.address.slice(0, 28)}
+                      {selectedShippingAddress?.address?.slice(0, 28)}
                     </Styled.ShippingInfoAddress>
                   </>
                 ) : (
@@ -244,7 +258,8 @@ export const Checkout = ({
                   </Styled.ShippingInfoTitle>
                 )}
               </Styled.ShippingInfo>
-              {selectedShippingAddress?.title && <EditPen />}
+              {(selectedShippingAddress?.title ||
+                selectedShippingAddress?.address) && <EditPen />}
             </MiniCard>
             <Styled.CheckoutTitle>Order List</Styled.CheckoutTitle>
           </>
@@ -419,7 +434,10 @@ export const Checkout = ({
               containerStyle: { flex: 1, minWidth: undefined },
             }}
             enableShadow={
-              selectedShippingAddress?.title &&
+              Boolean(
+                selectedShippingAddress?.title ||
+                  selectedShippingAddress?.address
+              ) &&
               selectedShippingType?.title &&
               !loading
             }
@@ -427,7 +445,8 @@ export const Checkout = ({
             disabled={
               cartProducts.length <= 0 ||
               loading ||
-              !selectedShippingAddress ||
+              (!selectedShippingAddress?.title &&
+                !selectedShippingAddress?.address) ||
               !selectedShippingType
             }
             onPress={() =>

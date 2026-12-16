@@ -43,7 +43,9 @@ export const Addresses = ({
           gap: 24,
           flexGrow: 1,
         }}
-        data={data}
+        data={(data || []).filter((item) =>
+          Boolean(item?.title?.trim() || item?.address?.trim())
+        )}
         keyExtractor={(item, index) => `${item?.id ?? index}`}
         onRefresh={() => onPageRefresh()}
         onEndReached={() => nextPage()}
@@ -66,7 +68,7 @@ export const Addresses = ({
             </Shadow>
             <ChooseShippingStyled.ShippingInfo>
               <ChooseShippingStyled.ShippingInfoTitle>
-                {item?.title}
+                {item?.title?.trim() || 'Shipping Address'}
               </ChooseShippingStyled.ShippingInfoTitle>
               <ChooseShippingStyled.ShippingInfoAddress>
                 {item.address}

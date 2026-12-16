@@ -1,7 +1,9 @@
 import * as CheckoutStyled from '../Checkout/Checkout.styles'
 import * as Styled from './ShippingAddress.styles'
 
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useState } from 'react'
+
+import { useFocusEffect } from '@react-navigation/native'
 
 import { AppContext } from 'src/contexts/AppContext'
 import BottomSheet from '@gorhom/bottom-sheet'
@@ -42,16 +44,31 @@ export const ShippingAddress = ({
     setSelectedShippingAddress(Params?.ShippingAddress)
   }, [Params])
 
-  useEffect(() => {
-    const getUsersShippingAddresses = async () => {
-      if (!user?.id) return
-      setLoading(true)
-      const { data, error } = await getShippingAddresses({ userId: user.id })
-      setShippingAddresses(data || [])
-      setLoading(false)
-    }
-    getUsersShippingAddresses()
-  }, [user?.id])
+  useFocusEffect(
+    useCallback(() => {
+      let active = true
+      const getUsersShippingAddresses = async () => {
+        if (!user?.id) return
+        setLoading(true)
+        const { data } = await getShippingAddresses({ userId: user.id })
+        if (!active) return
+        const rawList = (data as ShippingAddressType[]) || []
+        const list = rawList.filter(
+          (addr) => Boolean(addr.title?.trim() || addr.address?.trim())
+        )
+        setShippingAddresses(list)
+        setSelectedShippingAddress((prev) => {
+          if (prev && list.some((a) => a.id === prev.id)) return prev
+          return list[0] || null
+        })
+        setLoading(false)
+      }
+      getUsersShippingAddresses()
+      return () => {
+        active = false
+      }
+    }, [user?.id])
+  )
 
   return (
     <>
@@ -73,18 +90,24 @@ export const ShippingAddress = ({
               endColor={`${theme.primary[500]}20`}
             >
               <Styled.ShippingInfoIcon>
-                <Ionicons name="ios-location-sharp" size={20} color="white" />
+                <Ionicons name="location-sharp" size={20} color="white" />
               </Styled.ShippingInfoIcon>
             </Shadow>
             <Styled.ShippingInfo>
-              <Styled.ShippingInfoTitle>{item?.title}</Styled.ShippingInfoTitle>
+              <Styled.ShippingInfoTitle>
+                {item?.title?.trim() || 'Shipping Address'}
+              </Styled.ShippingInfoTitle>
               <Styled.ShippingInfoAddress>
                 {item.address}
               </Styled.ShippingInfoAddress>
             </Styled.ShippingInfo>
             <Checkbox
               disableBuiltInState
-              isChecked={item?.title === selectedShippingAddress?.title}
+              isChecked={
+                item?.id && selectedShippingAddress?.id
+                  ? item.id === selectedShippingAddress.id
+                  : item?.title === selectedShippingAddress?.title
+              }
               onPress={() => setSelectedShippingAddress(item)}
               rounded
               size={20}
@@ -92,7 +115,9 @@ export const ShippingAddress = ({
           </MiniCard>
         )}
         ListFooterComponent={() => (
-          <Styled.AddNewButton onPress={() => navigation.navigate('Cart')}>
+          <Styled.AddNewButton
+            onPress={() => navigation.navigate('EditAddress', { type: 'add' })}
+          >
             Add New Address
           </Styled.AddNewButton>
         )}
@@ -118,7 +143,9 @@ export const ShippingAddress = ({
               style: { borderRadius: 20 },
               containerStyle: { flex: 1, minWidth: undefined },
             }}
-            disabled={!selectedShippingAddress?.title}
+            disabled={
+              !selectedShippingAddress?.title && !selectedShippingAddress?.address
+            }
             onPress={() =>
               navigation.navigate('Checkout', {
                 ShippingAddress: selectedShippingAddress,

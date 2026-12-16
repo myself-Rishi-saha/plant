@@ -3,7 +3,7 @@ import * as Styled from './EditAddress.styles'
 
 import { LatLng, Marker } from 'react-native-maps'
 import React, { useContext, useEffect, useState } from 'react'
-import { Keyboard, View } from 'react-native'
+import { Keyboard, Text, View } from 'react-native'
 import {
   addShippingAddress,
   getShippingAddress,
@@ -11,7 +11,7 @@ import {
 } from 'src/api/shippingAddresses'
 
 import { Ionicons } from '@expo/vector-icons'
-import BottomSheet from '@gorhom/bottom-sheet'
+import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet'
 import { StackScreenProps } from '@react-navigation/stack'
 import { useForm } from 'react-hook-form'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -20,7 +20,6 @@ import { Button } from 'src/components/Elements/Button'
 import { Modal } from 'src/components/Elements/Modal'
 import { Input } from 'src/components/Form/Elements/Inputs'
 import { AppContext } from 'src/contexts/AppContext'
-import { ProfileStackParamList } from 'src/navigators/ProfileNavigator/ProfileNavigator.types'
 import { theme } from 'src/styles/theme'
 
 const DEFAULT_COORDINATES: LatLng = {
@@ -31,16 +30,21 @@ const DEFAULT_COORDINATES: LatLng = {
 export const EditAddress = ({
   navigation,
   route,
-}: StackScreenProps<ProfileStackParamList, 'EditAddress'>) => {
+}: StackScreenProps<any, 'EditAddress'>) => {
   const insets = useSafeAreaInsets()
   const [coordinates, setCoordinates] = useState<LatLng>(DEFAULT_COORDINATES)
   const [successModalIsOpen, setSuccessModalIsOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
 
   const { control, reset, handleSubmit } = useForm()
 
   const { user } = useContext(AppContext)
 
-  const { id, type } = route.params
+  const { id, type = 'add' } = (route.params || {}) as {
+    id?: number
+    type?: 'edit' | 'add'
+  }
 
   const getUserShippingAddress = async () => {
     const { data } = await getShippingAddress({ id })
@@ -69,29 +73,50 @@ export const EditAddress = ({
     title,
     address,
   }: {
-    title: string
-    address: string
+    title?: string
+    address?: string
   }) => {
+    const cleanTitle = (title || '').trim()
+    const cleanAddress = (address || '').trim()
+    if (!cleanTitle || !cleanAddress) {
+      setFormError('Please enter both address name and street details.')
+      return
+    }
+    if (!user?.id) {
+      setFormError('Please sign in again before saving an address.')
+      return
+    }
+
+    Keyboard.dismiss()
+    setFormError(null)
+    setSaving(true)
+
     const formatedAddress = {
       id,
       addressInfo: {
-        address,
-        title,
+        address: cleanAddress,
+        title: cleanTitle,
         latitude: coordinates.latitude,
         longitude: coordinates.longitude,
         user_id: user.id,
       },
     }
-    if (type === 'edit') {
-      await updateShippingAddress(formatedAddress).then((data) => {
-        setSuccessModalIsOpen(true)
-        return data
-      })
+
+    try {
+      const { error } =
+        type === 'edit'
+          ? await updateShippingAddress(formatedAddress)
+          : await addShippingAddress(formatedAddress)
+
+      if (error) {
+        setFormError(error.message || 'Unable to save address.')
+        return
+      }
       setSuccessModalIsOpen(true)
-    } else if (type === 'add') {
-      addShippingAddress(formatedAddress).then(() =>
-        setSuccessModalIsOpen(true)
-      )
+    } catch (err: any) {
+      setFormError(err?.message || 'Unable to save address.')
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -147,8 +172,13 @@ export const EditAddress = ({
           width: 38,
         }}
       >
-        <Styled.BottomSheetContainer
-          style={{ paddingBottom: Math.max(insets.bottom, 20) }}
+        <BottomSheetScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{
+            padding: 20,
+            gap: 18,
+            paddingBottom: Math.max(insets.bottom, 24),
+          }}
         >
           <Styled.Title>Address Details</Styled.Title>
           <Styled.Line />
@@ -168,10 +198,20 @@ export const EditAddress = ({
               }
             />
           </Styled.InputContainer>
-          <Button onPress={() => handleSubmit(handleNewAddress)()} enableShadow>
+          {formError && (
+            <Text style={{ color: theme.status.error, fontSize: 13 }}>
+              {formError}
+            </Text>
+          )}
+          <Button
+            loading={saving}
+            disabled={saving}
+            onPress={() => handleSubmit(handleNewAddress)()}
+            enableShadow
+          >
             {type === 'add' ? 'Add' : 'Update'}
           </Button>
-        </Styled.BottomSheetContainer>
+        </BottomSheetScrollView>
       </BottomSheet>
     </View>
   )
