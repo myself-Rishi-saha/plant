@@ -47,7 +47,7 @@ export const TransactionIcon = styled.View<{ type: string }>`
   width: 60px;
   height: 60px;
   background-color: ${({ theme, type }) =>
-    type === 'Top Ups' ? theme.primary[500] : theme.darkColors.dark3};
+    type === 'Top Ups' ? theme.primary[500] : '#262a34'};
   border-radius: 30px;
   display: flex;
   align-items: center;

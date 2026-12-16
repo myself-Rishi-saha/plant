@@ -8,6 +8,7 @@ import BottomSheet from '@gorhom/bottom-sheet'
 import { Button } from 'src/components/Elements/Button'
 import { CartStackParamList } from 'src/navigators/CartNavigator/CartNavigator.types'
 import { Checkbox } from 'src/components/Form/Elements/Checkbox'
+import { ConfirmPinOverlay } from 'src/pages/User/SetupSecurity/ConfirmPinOverlay'
 import { EReceiptData } from 'src/navigators/WalletNavigator/WalletNavigator.types'
 import { FlatList } from 'react-native'
 import { FontAwesome5 } from '@expo/vector-icons'
@@ -34,6 +35,7 @@ export const PaymentMethods = ({
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [successModalIsOpen, setSuccessModalIsOpen] = useState(false)
+  const [pinModalOpen, setPinModalOpen] = useState(false)
 
   const { setModalErrorText } = useContext(AppContext)
   const insets = useSafeAreaInsets()
@@ -230,12 +232,22 @@ export const PaymentMethods = ({
             enableShadow={Boolean(selectedPaymentMethod?.title && !submitting)}
             loading={submitting}
             disabled={!selectedPaymentMethod?.title || submitting}
-            onPress={() => handlePurchasingItems()}
+            onPress={() => setPinModalOpen(true)}
           >
             Confirm Payment
           </Button>
         </CheckoutStyled.BottomSheetContainer>
       </BottomSheet>
+      <ConfirmPinOverlay
+        open={pinModalOpen}
+        subtitle="Enter your PIN to confirm payment"
+        loading={submitting}
+        onClose={() => setPinModalOpen(false)}
+        onConfirm={async () => {
+          setPinModalOpen(false)
+          await handlePurchasingItems()
+        }}
+      />
     </>
   )
 }

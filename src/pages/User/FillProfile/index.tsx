@@ -388,7 +388,7 @@ export const FillProfile = ({
               enableShadow
               onPress={handleSubmit(onFillProfileSubmit)}
             >
-              Continue
+              {Params?.title ? 'Update' : 'Continue'}
             </Button>
           </Styled.FooterButtonWrap>
         </Styled.ScreenWrap>

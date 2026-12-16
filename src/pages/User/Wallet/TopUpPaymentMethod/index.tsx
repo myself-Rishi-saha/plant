@@ -8,6 +8,7 @@ import { AppContext } from 'src/contexts/AppContext'
 import BottomSheet from '@gorhom/bottom-sheet'
 import { Button } from 'src/components/Elements/Button'
 import { Checkbox } from 'src/components/Form/Elements/Checkbox'
+import { ConfirmPinOverlay } from 'src/pages/User/SetupSecurity/ConfirmPinOverlay'
 import { Alert, FlatList } from 'react-native'
 import { FontAwesome5 } from '@expo/vector-icons'
 import { Modal } from 'src/components/Elements/Modal'
@@ -36,6 +37,7 @@ export const TopUpPaymentMethod = ({
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [successModalIsOpen, setSuccessModalIsOpen] = useState(false)
+  const [pinModalOpen, setPinModalOpen] = useState(false)
   const { setModalErrorText } = useContext(AppContext)
   const insets = useSafeAreaInsets()
   const { topUpAmount } = route.params
@@ -215,12 +217,22 @@ export const TopUpPaymentMethod = ({
             enableShadow={Boolean(selectedPaymentMethod?.title && !submitting)}
             loading={submitting}
             disabled={!selectedPaymentMethod?.title || submitting}
-            onPress={() => handlePurchasingItems()}
+            onPress={() => setPinModalOpen(true)}
           >
             Continue
           </Button>
         </CheckoutStyled.BottomSheetContainer>
       </BottomSheet>
+      <ConfirmPinOverlay
+        open={pinModalOpen}
+        subtitle="Enter your PIN to confirm top up"
+        loading={submitting}
+        onClose={() => setPinModalOpen(false)}
+        onConfirm={async () => {
+          setPinModalOpen(false)
+          await handlePurchasingItems()
+        }}
+      />
     </>
   )
 }

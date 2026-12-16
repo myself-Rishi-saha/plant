@@ -34,6 +34,7 @@ const OrdersNavigator = () => {
       <Screen
         options={{
           title: 'Track Order',
+          headerRight: () => <HeaderActions showSearch />,
         }}
         name="TrackOrder"
         component={TrackOrder}
