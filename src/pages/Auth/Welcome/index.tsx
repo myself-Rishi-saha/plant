@@ -1,15 +1,17 @@
 import {
   Animated,
   Dimensions,
+  FlatList,
   Image,
   ImageSourcePropType,
+  LayoutChangeEvent,
 } from 'react-native'
 import * as Styled from './Welcome.styles'
 import React, { useEffect, useRef, useState } from 'react'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AuthStackParamList } from 'src/navigators/AuthNavigator/AuthNavigator.types'
-import Carousel from 'react-native-reanimated-carousel'
+import { Button } from 'src/components/Elements/Button'
 import Dots from 'react-native-dots-pagination'
 import { StackScreenProps } from '@react-navigation/stack'
 import { StatusBar } from 'expo-status-bar'
@@ -34,17 +36,29 @@ export const Welcome = ({
   navigation,
 }: StackScreenProps<AuthStackParamList, 'Welcome'>) => {
   const WelcomeFadeAnim = useRef(new Animated.Value(1)).current
-  const carouselRef = useRef<any>(null)
+  const pagerRef = useRef<FlatList>(null)
   const insets = useSafeAreaInsets()
-  const { width, height } = Dimensions.get('window')
+  const { width: windowWidth } = Dimensions.get('window')
+  const [pagerSize, setPagerSize] = useState({ width: windowWidth, height: 0 })
   const [focusedImage, setFocusedImage] = useState(0)
   const [welcomeFadeFinished, setWelcomeFadeFinished] = useState(false)
 
-  const carouselHeight = Math.max(
-    height - insets.top - insets.bottom - 140,
-    420
-  )
-  const slideImageHeight = Math.round(carouselHeight * 0.64)
+  const handlePagerLayout = (event: LayoutChangeEvent) => {
+    const { width: w, height: h } = event.nativeEvent.layout
+    if (w > 0 && h > 0 && (w !== pagerSize.width || h !== pagerSize.height)) {
+      setPagerSize({ width: w, height: h })
+    }
+  }
+
+  const handleNextPress = () => {
+    if (focusedImage < WelcomeCarouselScreens.length - 1) {
+      const nextIndex = focusedImage + 1
+      pagerRef.current?.scrollToIndex({ index: nextIndex, animated: true })
+      setFocusedImage(nextIndex)
+    } else {
+      navigation.navigate('AuthMethod')
+    }
+  }
 
   useEffect(() => {
     Animated.timing(WelcomeFadeAnim, {
@@ -96,41 +110,60 @@ export const Welcome = ({
           style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}
           edges={['top', 'bottom']}
         >
-          <Styled.CarouselWrapper>
-            <Carousel
-              ref={carouselRef}
-              width={width}
-              enabled={false}
-              height={carouselHeight}
-              loop={false}
-              data={WelcomeCarouselScreens}
-              scrollAnimationDuration={300}
-              onSnapToItem={(index) => setFocusedImage(index)}
-              renderItem={({
-                item,
-              }: {
-                item: { text: string; image: ImageSourcePropType }
-              }) => (
-                <Styled.WelcomeSlideContainer>
-                  <Styled.SlideImageWrapper style={{ height: slideImageHeight }}>
-                    <Image
-                      style={{ height: '100%', width: '100%' }}
-                      resizeMode="contain"
-                      source={item.image}
-                    />
-                  </Styled.SlideImageWrapper>
-                  <Styled.SlideTextContainer>
-                    <Styled.WelcomeSlideText
-                      numberOfLines={3}
-                      adjustsFontSizeToFit
-                      minimumFontScale={0.85}
-                    >
-                      {item.text}
-                    </Styled.WelcomeSlideText>
-                  </Styled.SlideTextContainer>
-                </Styled.WelcomeSlideContainer>
-              )}
-            />
+          <Styled.CarouselWrapper onLayout={handlePagerLayout}>
+            {pagerSize.height > 0 && (
+              <FlatList
+                ref={pagerRef}
+                data={WelcomeCarouselScreens}
+                horizontal
+                pagingEnabled
+                bounces={false}
+                showsHorizontalScrollIndicator={false}
+                keyExtractor={(_item, idx) => String(idx)}
+                getItemLayout={(_data, index) => ({
+                  length: pagerSize.width,
+                  offset: pagerSize.width * index,
+                  index,
+                })}
+                onMomentumScrollEnd={(event) => {
+                  const index = Math.round(
+                    event.nativeEvent.contentOffset.x / pagerSize.width
+                  )
+                  setFocusedImage(
+                    Math.max(0, Math.min(index, WelcomeCarouselScreens.length - 1))
+                  )
+                }}
+                renderItem={({
+                  item,
+                }: {
+                  item: { text: string; image: ImageSourcePropType }
+                }) => (
+                  <Styled.WelcomeSlideContainer
+                    style={{
+                      width: pagerSize.width,
+                      height: pagerSize.height,
+                    }}
+                  >
+                    <Styled.SlideImageWrapper>
+                      <Image
+                        style={{ height: '100%', width: '100%' }}
+                        resizeMode="contain"
+                        source={item.image}
+                      />
+                    </Styled.SlideImageWrapper>
+                    <Styled.SlideTextContainer>
+                      <Styled.WelcomeSlideText
+                        numberOfLines={3}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.8}
+                      >
+                        {item.text}
+                      </Styled.WelcomeSlideText>
+                    </Styled.SlideTextContainer>
+                  </Styled.WelcomeSlideContainer>
+                )}
+              />
+            )}
           </Styled.CarouselWrapper>
 
           <Styled.DotsContainer>
@@ -150,18 +183,11 @@ export const Welcome = ({
           </Styled.DotsContainer>
 
           <Styled.ButtonContainer>
-            <Styled.StyledButton
-              onPress={() =>
-                focusedImage !== WelcomeCarouselScreens.length - 1
-                  ? carouselRef?.current?.next()
-                  : navigation.navigate('AuthMethod')
-              }
-              enableShadow
-            >
+            <Button onPress={handleNextPress} enableShadow>
               {focusedImage === WelcomeCarouselScreens.length - 1
                 ? 'Get Started'
                 : 'Next'}
-            </Styled.StyledButton>
+            </Button>
           </Styled.ButtonContainer>
         </SafeAreaView>
       </Styled.Container>
