@@ -719,11 +719,12 @@ select setval(pg_get_serial_sequence('public.notification_types', 'id'), coalesc
 select setval(pg_get_serial_sequence('public.notifications', 'id'), coalesce((select max(id) from public.notifications), 1));
 select setval(pg_get_serial_sequence('public.products', 'id'), coalesce((select max(id) from public.products), 1));
 
--- 7. Role Grants for Supabase PostgREST (`anon` and `authenticated`)
+-- 7. Role Grants for Supabase PostgREST (`anon`, `authenticated`, `service_role`)
 -- ----------------------------------------------------------------------------
-grant usage on schema public to anon, authenticated;
+grant usage on schema public to anon, authenticated, service_role;
 grant select on public.genders, public.products, public.reviews, public."paymentMethods", public."shippingTypes", public.notification_types, public.notifications, public.users to anon, authenticated;
 grant insert, update, delete on public.users, public.carts, public.orders, public.balances, public.transactions, public."shippingAddresses", public.reviews to authenticated;
 grant select on public.carts, public.orders, public.balances, public.transactions, public."shippingAddresses" to authenticated;
-grant usage, select on all sequences in schema public to anon, authenticated;
-grant execute on all functions in schema public to anon, authenticated;
+grant all privileges on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to anon, authenticated, service_role;
+grant execute on all functions in schema public to anon, authenticated, service_role;
