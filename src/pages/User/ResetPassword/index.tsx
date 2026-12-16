@@ -77,33 +77,35 @@ export const ResetPassword = ({ navigation }) => {
       edges={['bottom']}
     >
       <StatusBar style="light" />
+      <Modal open={successModalOpen}>
+        <Styled.SuccessModal>
+          <SuccessShield />
+          <Styled.ModalInfo>
+            <Styled.ModalTitle>Congratulations!</Styled.ModalTitle>
+            <Styled.ModalDescription>
+              Your account is ready to use. You will be redirected to the Home
+              page in a few seconds..
+            </Styled.ModalDescription>
+          </Styled.ModalInfo>
+          <Loading style={{ width: 100, height: 100 }} />
+        </Styled.SuccessModal>
+      </Modal>
+
       <KeyboardAvoidingView
         keyboardVerticalOffset={headerHeight}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <Modal open={successModalOpen}>
-          <Styled.SuccessModal>
-            <SuccessShield />
-            <Styled.ModalInfo>
-              <Styled.ModalTitle>Congratulations!</Styled.ModalTitle>
-              <Styled.ModalDescription>
-                Your account is ready to use. You will be redirected to the Home
-                page in a few seconds..
-              </Styled.ModalDescription>
-            </Styled.ModalInfo>
-            <Loading style={{ width: 100, height: 100 }} />
-          </Styled.SuccessModal>
-        </Modal>
-
         <Styled.ScreenWrap>
           <Styled.Container
             contentContainerStyle={{
               alignItems: 'center',
-              paddingTop: 24,
+              flexGrow: 1,
+              justifyContent: 'center',
+              paddingTop: 16,
               paddingBottom: 24,
               paddingHorizontal: 24,
-              gap: 32,
+              gap: 28,
             }}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"

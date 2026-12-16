@@ -43,19 +43,19 @@ export const MiniProductInfo = styled.View`
 `
 
 export const MiniProductImage = styled.Image`
-  width: 120px;
-  border-radius: 32px;
-  height: 120px;
-  background-color: ${({ theme }) => theme.darkColors.dark3};
+  width: 104px;
+  height: 104px;
+  border-radius: 20px;
+  background-color: #262a34;
 `
 
 export const Container = styled.View`
   background-color: ${({ theme }) => theme.darkColors.dark2};
-  border-radius: 32px;
+  border-radius: 24px;
   display: flex;
   flex-direction: row;
-  padding: 20px;
+  padding: 16px;
   gap: 16px;
   align-items: center;
-  max-height: 160px;
+  max-height: 146px;
 `

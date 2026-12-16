@@ -19,6 +19,7 @@ import { NotificationSettings } from 'src/pages/User/Profile/NotificationSetting
 import { Payments } from 'src/pages/User/Profile/Payments'
 import { PrivacyPolicy } from 'src/pages/User/Profile/PrivacyPolicy'
 import { Security } from 'src/pages/User/Profile/Security'
+import { CreateNewPIN } from 'src/pages/User/SetupSecurity/CreateNewPIN'
 import { theme } from 'src/styles/theme'
 import { ProfileStackParamList } from './ProfileNavigator.types'
 
@@ -32,6 +33,7 @@ const routesWithoutTabs = [
   'Payments',
   'AddNewCard',
   'Security',
+  'CreateNewPIN',
   'Language',
   'PrivacyPolicy',
   'HelpCenter',
@@ -116,6 +118,14 @@ const ProfileNavigator = () => {
         }}
         name="Security"
         component={Security}
+      />
+      <Screen
+        options={{
+          title: 'Create New PIN',
+          headerTitleAlign: 'left',
+        }}
+        name="CreateNewPIN"
+        component={CreateNewPIN}
       />
       <Screen
         options={{

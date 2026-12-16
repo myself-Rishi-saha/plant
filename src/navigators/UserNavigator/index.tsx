@@ -1,15 +1,19 @@
+import { Arrow } from 'src/assets/svg/Arrow'
 import { Bag } from 'src/assets/svg/Bag'
 import { Cart } from 'src/assets/svg/Cart'
 import CartNavigator from '../CartNavigator'
+import { CreateNewPIN } from 'src/pages/User/SetupSecurity/CreateNewPIN'
+import { defaultStackScreenOptions } from 'src/constants/stackScreenOptions'
 import { FillProfile } from 'src/pages/User/FillProfile'
 import { Home as HomeIcon } from 'src/assets/svg/Home'
 import HomeNavigator from '../HomeNavigator'
 import OrdersNavigator from '../OrdersNavigator'
-import { Platform, ViewStyle } from 'react-native'
+import { Platform, TouchableOpacity, ViewStyle } from 'react-native'
 import { UserTabBarStyle, getUserTabBarStyle } from 'src/constants/tabBarStyle'
 import ProfileNavigator from '../ProfileNavigator'
 import React from 'react'
 import { ResetPassword } from 'src/pages/User/ResetPassword'
+import { SetFingerprint } from 'src/pages/User/SetupSecurity/SetFingerprint'
 import { UserBottomStackParamList } from './UserNavigator.types'
 import { User as UserIcon } from 'src/assets/svg/User'
 import { Wallet } from 'src/pages/User/Wallet'
@@ -66,8 +70,14 @@ const UserNavigator = () => {
         const toExclude: (typeof route.name)[] = [
           'ResetPassword',
           'FillProfile',
+          'CreateNewPIN',
+          'SetFingerprint',
         ]
         return {
+          headerStyle: defaultStackScreenOptions.headerStyle,
+          headerShadowVisible: defaultStackScreenOptions.headerShadowVisible,
+          headerTintColor: defaultStackScreenOptions.headerTintColor,
+          headerTitleStyle: defaultStackScreenOptions.headerTitleStyle,
           tabBarButton: toExclude.includes(route.name)
             ? () => {
                 return null
@@ -96,15 +106,89 @@ const UserNavigator = () => {
         component={HomeNavigator}
       />
       <Screen
-        options={{ headerLeft: () => <></>, headerTitle: 'Fill Your Profile' }}
+        options={({ navigation }) => ({
+          headerShown: true,
+          headerTitle: 'Fill Your Profile',
+          headerTitleAlign: 'left',
+          headerLeft: () =>
+            navigation.canGoBack() ? (
+              <TouchableOpacity
+                onPress={() => navigation.goBack()}
+                style={{ paddingLeft: 20, paddingRight: 8 }}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              >
+                <Arrow />
+              </TouchableOpacity>
+            ) : (
+              <></>
+            ),
+          tabBarStyle: { display: 'none' },
+        })}
         name="FillProfile"
         component={FillProfile}
       />
       <Screen
-        options={{
-          title: 'Create New Password',
+        options={({ navigation }) => ({
+          headerShown: true,
+          title: 'Create New PIN',
+          headerTitleAlign: 'left',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() =>
+                navigation.canGoBack()
+                  ? navigation.goBack()
+                  : navigation.navigate('FillProfile', {})
+              }
+              style={{ paddingLeft: 20, paddingRight: 8 }}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Arrow />
+            </TouchableOpacity>
+          ),
           tabBarStyle: { display: 'none' },
-        }}
+        })}
+        name="CreateNewPIN"
+        component={CreateNewPIN}
+      />
+      <Screen
+        options={({ navigation }) => ({
+          headerShown: true,
+          title: 'Set Your Fingerprint',
+          headerTitleAlign: 'left',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() => navigation.navigate('CreateNewPIN')}
+              style={{ paddingLeft: 20, paddingRight: 8 }}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Arrow />
+            </TouchableOpacity>
+          ),
+          tabBarStyle: { display: 'none' },
+        })}
+        name="SetFingerprint"
+        component={SetFingerprint}
+      />
+      <Screen
+        options={({ navigation }) => ({
+          headerShown: true,
+          title: 'Create New Password',
+          headerTitleAlign: 'left',
+          headerLeft: () => (
+            <TouchableOpacity
+              onPress={() =>
+                navigation.canGoBack()
+                  ? navigation.goBack()
+                  : navigation.navigate('HomeNav')
+              }
+              style={{ paddingLeft: 20, paddingRight: 8 }}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Arrow />
+            </TouchableOpacity>
+          ),
+          tabBarStyle: { display: 'none' },
+        })}
         name="ResetPassword"
         component={ResetPassword}
       />

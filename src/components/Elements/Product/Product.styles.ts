@@ -61,11 +61,16 @@ export const ProductImage = styled.Image<{ size: string }>`
   height: ${({ size }) => (size === 'large' ? '240px' : '182px')};
   width: 100%;
   max-width: ${({ size }) => (size === 'large' ? '240px' : '182px')};
-  background-color: ${({ theme }) => theme.darkColors.dark2};
-  border-radius: 28px;
+  background-color: #262a34;
+  border-radius: 24px;
 `
 
-export const ImageContainer = styled.View``
+export const ImageContainer = styled.View`
+  background-color: #262a34;
+  border-radius: 24px;
+  overflow: hidden;
+  padding: 8px;
+`
 
 export const Container = styled.TouchableOpacity<{ size: string }>`
   height: ${({ size }) => (size === 'large' ? '362px' : '298px')};

@@ -1,9 +1,9 @@
 import * as LocalAuthentication from 'expo-local-authentication'
 import * as Styled from './PINScreen.styles'
 
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { LockedPhone } from 'src/assets/svg/LockedPhone'
 import React from 'react'
-import { TouchableOpacity } from 'react-native-gesture-handler'
 
 interface Props {
   onPinComplete: () => void
@@ -11,6 +11,12 @@ interface Props {
 
 export const PINScreen = ({ onPinComplete }: Props) => {
   const togglePin = async () => {
+    const enrolled = await LocalAuthentication.isEnrolledAsync()
+    if (!enrolled) {
+      await AsyncStorage.setItem('isBiometricsEnabled', 'false')
+      onPinComplete()
+      return
+    }
     const { success } = await LocalAuthentication.authenticateAsync({
       cancelLabel: 'Cancel',
       requireConfirmation: true,

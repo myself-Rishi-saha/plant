@@ -76,19 +76,18 @@ const HomeNavigator = () => {
           headerLeft: () => (
             <TouchableOpacity
               onPress={() => navigation.goBack()}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               style={{
-                marginLeft: 16,
-                width: 38,
-                height: 38,
-                borderRadius: 19,
-                backgroundColor: 'rgba(24, 26, 32, 0.5)',
+                marginLeft: 20,
+                width: 32,
+                height: 32,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
               <Ionicons
                 name="arrow-back"
-                size={22}
+                size={24}
                 color={theme.other.white}
               />
             </TouchableOpacity>
@@ -98,12 +97,17 @@ const HomeNavigator = () => {
         component={Product}
       />
       <Screen
-        options={({ route }) => ({
-          title: route?.params?.reviewsAmount
-            ? route?.params?.name || 'Reviews'
-            : 'Reviews',
-          headerRight: () => <HeaderActions showSearch />,
-        })}
+        options={({ route }) => {
+          const reviewsAmount = route?.params?.reviewsAmount ?? 0
+          const averageRating = route?.params?.averageRating
+          const formattedCount = reviewsAmount.toLocaleString('en-IN')
+          return {
+            title: averageRating
+              ? `${Number(averageRating).toFixed(1)} (${formattedCount} reviews)`
+              : `Reviews (${formattedCount})`,
+            headerRight: () => <HeaderActions showSearch />,
+          }
+        }}
         name="Reviews"
         component={Reviews}
       />

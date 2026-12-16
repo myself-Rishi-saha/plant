@@ -4,7 +4,6 @@ import React, { useContext, useEffect, useRef, useState } from 'react'
 import { Dimensions } from 'react-native'
 import Carousel from 'react-native-reanimated-carousel'
 import Dots from 'react-native-dots-pagination'
-import { LinearGradient } from 'expo-linear-gradient'
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -30,7 +29,7 @@ export const Product = ({
 }: StackScreenProps<HomeStackParamList, 'Product'>) => {
   const { width, height } = Dimensions.get('window')
   const insets = useSafeAreaInsets()
-  const imageHeight = Math.min(390, Math.round(height * 0.43))
+  const imageHeight = Math.min(340, Math.round(height * 0.37))
   const [productInfo, setProductInfo] = useState<productWithRatingType | null>(
     null
   )
@@ -44,8 +43,10 @@ export const Product = ({
   const { id } = route.params
   const [focusedImage, setFocusedImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
+  const [expandedDescription, setExpandedDescription] = useState(false)
 
   useEffect(() => {
+    setExpandedDescription(false)
     const getProductInfo = async () => {
       setLoading(true)
       const { data, error } = await getProduct({ id })
@@ -73,7 +74,9 @@ export const Product = ({
     }
   }
 
-  const totalPrice = (productInfo?.price ?? 0) * quantity
+  const totalPrice = (productInfo?.price || 0) * quantity
+  const descriptionText = productInfo?.description ?? ''
+  const canExpandDescription = descriptionText.length > 90
 
   return (
     <SafeAreaView
@@ -86,19 +89,9 @@ export const Product = ({
           paddingBottom: 16,
         }}
       >
-        <Styled.ProductImageContaiener>
-          <LinearGradient
-            colors={['rgba(24,26,32,0.55)', 'rgba(24,26,32,0.18)', 'transparent']}
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              height: insets.top + 64,
-              zIndex: 5,
-            }}
-            pointerEvents="none"
-          />
+        <Styled.ProductImageContaiener
+          style={{ paddingTop: insets.top + 32, paddingBottom: 28 }}
+        >
           <Carousel
             ref={carouselRef}
             width={width}
@@ -114,7 +107,7 @@ export const Product = ({
             renderItem={({ item }) => (
               <Styled.ProductImage
                 style={{ height: imageHeight }}
-                resizeMode="cover"
+                resizeMode="contain"
                 source={{ uri: item }}
               />
             )}
@@ -152,22 +145,23 @@ export const Product = ({
 
           <Styled.InfoBottomBar>
             <Styled.AmountSoldText>
-              {(productInfo?.sold_amount ?? 0).toLocaleString('en-IN')} Sold
+              {(productInfo?.sold_amount || 0).toLocaleString('en-IN')} Sold
             </Styled.AmountSoldText>
             <RatingStar />
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate('Reviews', {
                   name: productInfo?.reviews_amount
-                    ? `${productInfo?.average_rating ?? 0} (${productInfo?.reviews_amount?.toLocaleString('en-IN')} reviews)`
+                    ? `${Number(productInfo?.average_rating || 0).toFixed(1)} (${(productInfo?.reviews_amount || 0).toLocaleString('en-IN')} reviews)`
                     : 'Reviews',
                   productId: productInfo?.id ?? id,
                   reviewsAmount: productInfo?.reviews_amount ?? 0,
+                  averageRating: productInfo?.average_rating ?? undefined,
                 })
               }
             >
               <Styled.ReviewText>
-                {productInfo?.average_rating ?? 0} (
+                {Number(productInfo?.average_rating || 0).toFixed(1)} (
                 {(productInfo?.reviews_amount ?? 0).toLocaleString('en-IN')}{' '}
                 reviews)
               </Styled.ReviewText>
@@ -175,7 +169,18 @@ export const Product = ({
           </Styled.InfoBottomBar>
 
           <Styled.InfoTitle>Description</Styled.InfoTitle>
-          <Styled.Description>{productInfo?.description}</Styled.Description>
+          <Styled.Description>
+            {canExpandDescription && !expandedDescription
+              ? `${descriptionText.slice(0, 90).trimEnd()}... `
+              : `${descriptionText}${canExpandDescription ? ' ' : ''}`}
+            {canExpandDescription && (
+              <Styled.ViewMoreText
+                onPress={() => setExpandedDescription((prev) => !prev)}
+              >
+                {expandedDescription ? 'view less' : 'view more...'}
+              </Styled.ViewMoreText>
+            )}
+          </Styled.Description>
 
           <Styled.QuantityContainer>
             <Styled.InfoTitle>Quantity</Styled.InfoTitle>

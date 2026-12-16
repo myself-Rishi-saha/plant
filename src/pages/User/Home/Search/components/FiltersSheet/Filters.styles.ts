@@ -43,6 +43,27 @@ export const PriceRangeDesc = styled.Text`
   text-align: center;
 `
 
+export const PriceRangeContainer = styled.View`
+  margin-bottom: 4px;
+`
+
+export const HistogramContainer = styled.View`
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 60px;
+  margin: 0px 24px -6px 24px;
+  padding: 0px 8px;
+`
+
+export const HistogramBar = styled.View<{ barHeight: number; active: boolean }>`
+  width: 4px;
+  height: ${({ barHeight }) => barHeight}px;
+  border-radius: 2px;
+  background-color: ${({ theme, active }) =>
+    active ? theme.primary[500] : theme.darkColors.dark3};
+`
+
 export const StyledSlider = styled(Slider)``
 
 export const FilterTitle = styled.Text`

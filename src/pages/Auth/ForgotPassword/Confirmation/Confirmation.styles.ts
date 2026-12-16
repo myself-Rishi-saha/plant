@@ -51,17 +51,26 @@ export const ResendButton = styled.TouchableOpacity`
   justify-content: center;
 `
 
+export const ScreenRoot = styled.View`
+  flex: 1;
+  background-color: ${({ theme }) => theme.darkColors.dark1};
+`
+
 export const Wrapper = styled.View`
   display: flex;
-  gap: 48px;
+  gap: 36px;
   justify-content: center;
   align-items: center;
   flex: 1;
+  padding: 0px 24px;
+`
+
+export const VerifyButtonWrap = styled.View`
+  padding: 0px 24px 20px 24px;
 `
 
 export const Container = styled.View`
   display: flex;
   flex: 1;
-  padding: 0px 24px 24px 24px;
   background-color: ${({ theme }) => theme.darkColors.dark1};
 `

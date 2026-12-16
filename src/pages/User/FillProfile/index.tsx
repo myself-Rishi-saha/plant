@@ -123,15 +123,17 @@ export const FillProfile = ({
       }
 
       setLoading(false)
-      setSuccessModalOpen(true)
-      setTimeout(() => {
-        setSuccessModalOpen(false)
-        if (Params?.title) {
+      const isEditingProfile =
+        Boolean(Params?.title) || (route.name as string) === 'EditProfile'
+      if (isEditingProfile) {
+        setSuccessModalOpen(true)
+        setTimeout(() => {
+          setSuccessModalOpen(false)
           navigation.goBack()
-        } else {
-          navigation.navigate('HomeNav')
-        }
-      }, 1500)
+        }, 1500)
+      } else {
+        navigation.navigate('CreateNewPIN')
+      }
     } catch (err) {
       setLoading(false)
       console.log(err)
@@ -182,8 +184,9 @@ export const FillProfile = ({
           <Styled.ModalInfo>
             <Styled.ModalTitle>Congratulations!</Styled.ModalTitle>
             <Styled.ModalDescription>
-              Your account is ready to use. You will be redirected to the Home
-              page in a few seconds..
+              {Boolean(Params?.title) || (route.name as string) === 'EditProfile'
+                ? 'Your profile has been updated. You will be redirected in a few seconds..'
+                : 'Your account is ready to use. You will be redirected to the Home page in a few seconds..'}
             </Styled.ModalDescription>
           </Styled.ModalInfo>
           <Loading style={{ width: 100, height: 100 }} />

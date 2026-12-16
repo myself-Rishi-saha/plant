@@ -62,6 +62,12 @@ export const QuantityContainer = styled.View`
   padding: 8px 0px 24px 0px;
 `
 
+export const ViewMoreText = styled.Text`
+  ${ParagraphM}
+  color: ${({ theme }) => theme.primary[500]};
+  font-weight: 600;
+`
+
 export const Description = styled.Text`
   ${ParagraphM}
   color: ${({ theme }) => theme.greyscale[300]};
@@ -132,11 +138,12 @@ export const DotsContainer = styled.View`
 
 export const ProductImageContaiener = styled.View`
   position: relative;
+  background-color: #262a34;
 `
 
 export const ProductImage = styled.Image`
   width: 100%;
-  background-color: ${({ theme }) => theme.darkColors.dark2};
+  background-color: #262a34;
 `
 
 export const Container = styled.ScrollView`

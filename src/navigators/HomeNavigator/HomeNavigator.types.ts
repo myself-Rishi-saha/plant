@@ -15,9 +15,10 @@ export type HomeStackParamList = {
     id: number
   }
   Reviews: {
-    name: string
+    name?: string
     productId: number
     reviewsAmount: number
+    averageRating?: number
   }
   FillProfile: undefined
 }

@@ -1,4 +1,3 @@
-import * as LocalAuthentication from 'expo-local-authentication'
 import * as Styled from './Security.styles'
 
 import React, { useEffect, useState } from 'react'
@@ -62,29 +61,8 @@ export const Security = ({
     )
   }
 
-  const handleChangePin = async () => {
-    try {
-      const hasHardware = await LocalAuthentication.hasHardwareAsync()
-      if (hasHardware) {
-        const result = await LocalAuthentication.authenticateAsync({
-          promptMessage: 'Verify your identity to update your Planton PIN',
-          cancelLabel: 'Cancel',
-        })
-        if (result.success) {
-          Alert.alert(
-            'Planton Security',
-            'Your security PIN verification succeeded.'
-          )
-        }
-        return
-      }
-    } catch {
-      // Fallback when simulator/device has no biometric hardware
-    }
-    Alert.alert(
-      'Change PIN',
-      'PIN protection is managed through your device security settings.'
-    )
+  const handleChangePin = () => {
+    navigation.navigate('CreateNewPIN', { isChangePin: true })
   }
 
   return (

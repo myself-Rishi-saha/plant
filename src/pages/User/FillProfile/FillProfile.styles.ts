@@ -28,6 +28,7 @@ export const ProfilePictureContainer = styled.View`
 export const PhonePrefix = styled.View`
   flex-direction: row;
   align-items: center;
+  flex-shrink: 0;
   gap: 8px;
 `
 

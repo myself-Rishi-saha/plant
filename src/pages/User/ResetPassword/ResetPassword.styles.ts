@@ -40,11 +40,16 @@ export const Info = styled.Text`
   ${ParagraphXL}
   font-weight: 500;
   color: ${({ theme }) => theme.other.white};
+  text-align: left;
+  align-self: flex-start;
+  width: 100%;
   margin-bottom: 4px;
 `
 
 export const CheckboxWrap = styled.View`
   align-items: center;
+  justify-content: center;
+  width: 100%;
   margin-top: 4px;
 `
 

@@ -21,6 +21,13 @@ export const CarouselWrapper = styled.View`
   flex: 1;
 `
 
+export const SlideImageWrapper = styled.View`
+  width: 100%;
+  background-color: ${({ theme }) => theme.darkColors.dark1};
+  align-items: center;
+  justify-content: center;
+`
+
 export const SlideTextContainer = styled.View`
   flex: 1;
   align-items: center;
@@ -40,6 +47,7 @@ export const WelcomeSlideContainer = styled.View`
   display: flex;
   flex-direction: column;
   flex: 1;
+  background-color: ${({ theme }) => theme.darkColors.dark1};
 `
 
 export const WelcomeDescription = styled.Text`

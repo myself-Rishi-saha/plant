@@ -2,9 +2,34 @@ import { ParagraphL, ParagraphM, ParagraphS } from 'src/styles/utils/typography'
 
 import styled from 'styled-components/native'
 
+export const LikeCount = styled.Text`
+  ${ParagraphS}
+  color: ${({ theme }) => theme.other.white};
+  font-weight: 600;
+`
+
+export const LikeButton = styled.TouchableOpacity`
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+`
+
+export const FooterRow = styled.View`
+  flex-direction: row;
+  align-items: center;
+  gap: 20px;
+`
+
+export const RatingActions = styled.View`
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+`
+
 export const CreatedDate = styled.Text`
   ${ParagraphS}
-  color: ${({ theme }) => theme.greyscale[400]}
+  color: ${({ theme }) => theme.greyscale[500]};
 `
 
 export const Description = styled.Text`
@@ -39,8 +64,8 @@ export const Username = styled.Text`
 export const Avatar = styled.Image`
   width: 48px;
   height: 48px;
-
-  border-radius: 50px;
+  background-color: ${({ theme }) => theme.darkColors.dark2};
+  border-radius: 24px;
 `
 
 export const InfoContainer = styled.View`

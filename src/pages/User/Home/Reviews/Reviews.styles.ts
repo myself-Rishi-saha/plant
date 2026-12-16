@@ -27,6 +27,10 @@ export const RatingText = styled.Text<{ selected?: boolean }>`
   font-weight: 600;
 `
 
+export const SearchWrapper = styled.View`
+  padding: 8px 24px 4px 24px;
+`
+
 export const Container = styled.View`
   flex: 1;
   background-color: ${({ theme }) => theme.darkColors.dark1};

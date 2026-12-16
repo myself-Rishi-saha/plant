@@ -54,17 +54,17 @@ export const OrderInfo = styled.View`
 `
 
 export const OrderImage = styled.Image`
-  width: 120px;
-  height: 120px;
-  background-color: ${({ theme }) => theme.darkColors.dark3};
+  width: 104px;
+  height: 104px;
+  background-color: #262a34;
   border-radius: 20px;
 `
 
 export const Container = styled.View`
-  padding: 20px;
+  padding: 16px;
   display: flex;
   flex-direction: row;
   background-color: ${({ theme }) => theme.darkColors.dark2};
-  border-radius: 32px;
+  border-radius: 24px;
   gap: 16px;
 `

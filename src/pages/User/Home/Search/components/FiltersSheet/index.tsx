@@ -17,6 +17,11 @@ import { allRatings } from 'src/constants/ratings'
 import { sortByTypes } from 'src/constants/sortByTypes'
 import { theme } from 'src/styles/theme'
 
+const HISTOGRAM_HEIGHTS = [
+  10, 14, 18, 26, 22, 34, 42, 36, 48, 56, 44, 52, 60, 48, 38, 46, 32, 26, 30,
+  22, 16, 14, 10, 8,
+]
+
 interface Props {
   sheetRef: React.Ref<BottomSheetMethods>
   handleFilterChange: (filterName: string, filterValue: any) => void
@@ -113,34 +118,51 @@ export const FiltersSheet = ({
           </ScrollView>
 
           <Styled.FilterTitle>Price Range</Styled.FilterTitle>
-          <Styled.StyledSlider
-            key={`slider-${resetTick}`}
-            containerStyle={{ marginHorizontal: 24, marginBottom: 16 }}
-            maximumTrackTintColor={theme.darkColors.dark3}
-            maximumValue={10000}
-            minimumTrackTintColor={theme.primary[500]}
-            minimumValue={0}
-            value={priceRange}
-            thumbStyle={{
-              backgroundColor: theme.other.white,
-              borderWidth: 4,
-              width: 20,
-              height: 20,
-              borderRadius: 10,
-              borderColor: theme.primary[500],
-            }}
-            trackStyle={{ height: 5, borderRadius: 3 }}
-            step={100}
-            onValueChange={(filterValue) =>
-              handlePriceRange(filterValue as number[])
-            }
-            thumbTintColor={theme.other.white}
-            renderBelowThumbComponent={(_index, value) => (
-              <Styled.PriceRangeDesc>
-                ₹{Number(value).toLocaleString('en-IN')}
-              </Styled.PriceRangeDesc>
-            )}
-          />
+          <Styled.PriceRangeContainer>
+            <Styled.HistogramContainer>
+              {HISTOGRAM_HEIGHTS.map((barHeight, index) => {
+                const binPrice =
+                  (index / (HISTOGRAM_HEIGHTS.length - 1)) * 10000
+                const isActive =
+                  binPrice >= priceRange[0] && binPrice <= priceRange[1]
+                return (
+                  <Styled.HistogramBar
+                    key={index}
+                    barHeight={barHeight}
+                    active={isActive}
+                  />
+                )
+              })}
+            </Styled.HistogramContainer>
+            <Styled.StyledSlider
+              key={`slider-${resetTick}`}
+              containerStyle={{ marginHorizontal: 24, marginBottom: 16 }}
+              maximumTrackTintColor={theme.darkColors.dark3}
+              maximumValue={10000}
+              minimumTrackTintColor={theme.primary[500]}
+              minimumValue={0}
+              value={priceRange}
+              thumbStyle={{
+                backgroundColor: theme.other.white,
+                borderWidth: 4,
+                width: 20,
+                height: 20,
+                borderRadius: 10,
+                borderColor: theme.primary[500],
+              }}
+              trackStyle={{ height: 5, borderRadius: 3 }}
+              step={100}
+              onValueChange={(filterValue) =>
+                handlePriceRange(filterValue as number[])
+              }
+              thumbTintColor={theme.other.white}
+              renderBelowThumbComponent={(_index, value) => (
+                <Styled.PriceRangeDesc>
+                  ₹{Number(value).toLocaleString('en-IN')}
+                </Styled.PriceRangeDesc>
+              )}
+            />
+          </Styled.PriceRangeContainer>
 
           <Styled.FilterTitle>Sort by</Styled.FilterTitle>
           <ScrollView

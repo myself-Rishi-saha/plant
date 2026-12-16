@@ -44,7 +44,7 @@ export const Welcome = ({
     height - insets.top - insets.bottom - 140,
     420
   )
-  const slideImageHeight = Math.round(carouselHeight * 0.68)
+  const slideImageHeight = Math.round(carouselHeight * 0.64)
 
   useEffect(() => {
     Animated.timing(WelcomeFadeAnim, {
@@ -112,13 +112,19 @@ export const Welcome = ({
                 item: { text: string; image: ImageSourcePropType }
               }) => (
                 <Styled.WelcomeSlideContainer>
-                  <Image
-                    style={{ height: slideImageHeight, width: '100%' }}
-                    resizeMode="cover"
-                    source={item.image}
-                  />
+                  <Styled.SlideImageWrapper style={{ height: slideImageHeight }}>
+                    <Image
+                      style={{ height: '100%', width: '100%' }}
+                      resizeMode="contain"
+                      source={item.image}
+                    />
+                  </Styled.SlideImageWrapper>
                   <Styled.SlideTextContainer>
-                    <Styled.WelcomeSlideText numberOfLines={3}>
+                    <Styled.WelcomeSlideText
+                      numberOfLines={3}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.85}
+                    >
                       {item.text}
                     </Styled.WelcomeSlideText>
                   </Styled.SlideTextContainer>

@@ -38,7 +38,7 @@ export const Product = ({
       <Styled.ImageContainer>
         <Styled.ProductImage
           size={size}
-          resizeMode="cover"
+          resizeMode="contain"
           source={image?.[0] ? { uri: image[0] } : undefined}
         />
         <Styled.HeartButton onPress={() => handleAddToFavorites(product)}>
@@ -55,13 +55,15 @@ export const Product = ({
       </Styled.Title>
       <Styled.InfoContainer>
         <RatingStar />
-        <Styled.RatingText size={size}>{average_rating || 0}</Styled.RatingText>
+        <Styled.RatingText size={size}>
+          {average_rating ? Number(average_rating).toFixed(1) : '0'}
+        </Styled.RatingText>
         <Styled.RatingText size={size}>|</Styled.RatingText>
         <Styled.AmountSoldText size={size}>
-          {sold_amount || 0} Sold
+          {(sold_amount || 0).toLocaleString('en-IN')} Sold
         </Styled.AmountSoldText>
       </Styled.InfoContainer>
-      <Styled.Price size={size}>₹ {price?.toLocaleString('en-IN')}</Styled.Price>
+      <Styled.Price size={size}>₹{price?.toLocaleString('en-IN')}</Styled.Price>
     </Styled.Container>
   )
 }

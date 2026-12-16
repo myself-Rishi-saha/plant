@@ -30,7 +30,10 @@ export const Order = ({
 }: Props) => {
   return (
     <Styled.Container style={style}>
-      <Styled.OrderImage source={{ uri: productInfo.image?.[0] || '' }} />
+      <Styled.OrderImage
+        resizeMode="contain"
+        source={{ uri: productInfo.image?.[0] || '' }}
+      />
       <Styled.OrderInfo>
         <Styled.OrderProductName numberOfLines={1}>
           {productInfo.name}

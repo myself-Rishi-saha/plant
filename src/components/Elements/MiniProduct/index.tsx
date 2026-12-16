@@ -42,7 +42,10 @@ export const MiniProduct = ({
 
   return (
     <Styled.Container {...props}>
-      <Styled.MiniProductImage source={{ uri: productInfo?.image[0] || '' }} />
+      <Styled.MiniProductImage
+        resizeMode="contain"
+        source={{ uri: productInfo?.image[0] || '' }}
+      />
       <Styled.MiniProductInfo>
         <Styled.MiniProductName>{productInfo?.name}</Styled.MiniProductName>
         <Styled.MiniProductPrice>₹{productInfo?.price?.toLocaleString('en-IN')}</Styled.MiniProductPrice>

@@ -4,6 +4,12 @@ export type UserBottomStackParamList = {
   FillProfile: {
     title?: string
   }
+  CreateNewPIN:
+    | {
+        isChangePin?: boolean
+      }
+    | undefined
+  SetFingerprint: undefined
   CartNav: undefined
   OrdersNav: undefined
   WalletNav: undefined

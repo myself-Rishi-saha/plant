@@ -11,6 +11,11 @@ export type ProfileStackParamList = {
   Payments: undefined
   AddNewCard: undefined
   Security: undefined
+  CreateNewPIN:
+    | {
+        isChangePin?: boolean
+      }
+    | undefined
   Language: undefined
   PrivacyPolicy: undefined
   HelpCenter: undefined

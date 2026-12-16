@@ -12,8 +12,9 @@ import { AppContext } from 'src/contexts/AppContext'
 import { AuthStackParamList } from 'src/navigators/AuthNavigator/AuthNavigator.types'
 import { Button } from 'src/components/Elements/Button'
 import { MethodTypes } from '../ResetMethod'
+import { NumericKeypad } from 'src/pages/User/SetupSecurity/NumericKeypad'
 import { ResetPasswordWithEmail } from 'src/api/auth/Email'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { SignInWithOtp } from 'src/api/auth/Phone'
 import { StackScreenProps } from '@react-navigation/stack'
 import { StatusBar } from 'expo-status-bar'
@@ -29,6 +30,7 @@ export const Confirmation = ({
 }: StackScreenProps<AuthStackParamList, 'Confirmation'>) => {
   const { toggleResetPassword } = useContext(AppContext)
   const headerHeight = useHeaderHeight()
+  const insets = useSafeAreaInsets()
   const [time, setTime] = useState(60)
   const [value, setValue] = useState('')
   const ref = useBlurOnFulfill({ value, cellCount: CELL_COUNT })
@@ -113,11 +115,16 @@ export const Confirmation = ({
 
   const targetDisplay = info || credentials || ''
 
+  const handleDigitPress = (digit: string) => {
+    setValue((prev) => (prev.length < CELL_COUNT ? prev + digit : prev))
+  }
+
+  const handleBackspacePress = () => {
+    setValue((prev) => prev.slice(0, -1))
+  }
+
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}
-      edges={['bottom']}
-    >
+    <Styled.ScreenRoot>
       <StatusBar style="light" />
       <KeyboardAvoidingView
         keyboardVerticalOffset={headerHeight}
@@ -168,11 +175,20 @@ export const Confirmation = ({
               )}
             </Styled.ResendButton>
           </Styled.Wrapper>
-          <Button enableShadow onPress={() => verifyOtp()}>
-            Verify
-          </Button>
+
+          <Styled.VerifyButtonWrap>
+            <Button enableShadow onPress={() => verifyOtp()}>
+              Verify
+            </Button>
+          </Styled.VerifyButtonWrap>
+
+          <NumericKeypad
+            onDigitPress={handleDigitPress}
+            onBackspacePress={handleBackspacePress}
+            bottomInset={insets.bottom}
+          />
         </Styled.Container>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </Styled.ScreenRoot>
   )
 }
