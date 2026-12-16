@@ -38,12 +38,14 @@ export const Checkbox = ({
         borderRadius: rounded ? 15 : 8,
         padding: 5,
       },
-      textComponent: <Styled.Label>{label || text}</Styled.Label>,
+      ...(label || text
+        ? { textComponent: <Styled.Label>{label || text}</Styled.Label> }
+        : { disableText: true }),
       iconImageStyle: {
         display: rounded ? 'none' : 'flex',
       },
     }),
-    [props.size, rounded, theme, label]
+    [props.size, rounded, theme, label, text]
   )
 
   return (

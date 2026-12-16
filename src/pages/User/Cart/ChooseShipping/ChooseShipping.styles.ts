@@ -7,23 +7,31 @@ import {
 import styled from 'styled-components/native'
 
 export const ShippingTypePrice = styled.Text`
-  margin-left: auto;
+  flex-shrink: 0;
   ${HeadingFive}
+  font-weight: 700;
   color: ${({ theme }) => theme.primary[500]};
   padding: 0px;
 `
 
 export const ShippingTypeDesc = styled.Text`
   ${ParagraphS}
-  color: ${({ theme }) => theme.other.white};
+  font-size: 12px;
+  line-height: 16px;
+  color: ${({ theme }) => theme.greyscale[300]};
 `
 
 export const ShippingTypeTitle = styled.Text`
   ${HeadingSix}
-  color: ${({ theme }) => theme.other.white}
+  font-weight: 700;
+  color: ${({ theme }) => theme.other.white};
 `
 
-export const ShippingTypeInfo = styled.View``
+export const ShippingTypeInfo = styled.View`
+  flex: 1;
+  min-width: 0px;
+  gap: 6px;
+`
 
 export const ShippingTypeIcon = styled.View`
   width: 52px;
@@ -32,7 +40,7 @@ export const ShippingTypeIcon = styled.View`
   align-items: center;
   justify-content: center;
   background-color: ${({ theme }) => theme.primary[500]};
-  border-radius: 30px;
+  border-radius: 26px;
 `
 
 export const ShippingTypeContainer = styled.TouchableOpacity`

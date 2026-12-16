@@ -8,11 +8,13 @@ import BottomSheet from '@gorhom/bottom-sheet'
 import { Button } from 'src/components/Elements/Button'
 import { CartStackParamList } from 'src/navigators/CartNavigator/CartNavigator.types'
 import { Checkbox } from 'src/components/Form/Elements/Checkbox'
-import { FlatList } from 'react-native'
+import { FlatList, View } from 'react-native'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { MiniCard } from 'src/components/Elements/MiniCard'
+import { Shadow } from 'react-native-shadow-2'
 import { ShippingTypeType } from 'src/types/shippingTypes'
 import { StackScreenProps } from '@react-navigation/stack'
+import { formatShippingEta } from 'src/utils/shippingEta'
 import { getShippingTypes } from 'src/api/shippingTypes'
 import { theme } from 'src/styles/theme'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -32,16 +34,7 @@ export const ChooseShipping = ({
   const Params = route.params
 
   const changeShippingType = (shippingType: ShippingTypeType) => {
-    setSelectedShippingType((prev) => ({ ...shippingType }))
-  }
-
-  const calculateEtaDate = (eta: string) => {
-    const days = eta.split('-')
-    const todaysDate = new Date()
-    const todaysMonth = new Date().toLocaleString('en-US', { month: 'long' })
-    return `${todaysMonth} ${todaysDate.getDate() + Number(days[0])}-${
-      todaysDate.getDate() + Number(days[1])
-    }`
+    setSelectedShippingType({ ...shippingType })
   }
 
   useEffect(() => {
@@ -61,43 +54,56 @@ export const ChooseShipping = ({
   }, [])
 
   return (
-    <>
+    <View style={{ flex: 1, backgroundColor: theme.darkColors.dark1 }}>
       <FlatList
         contentContainerStyle={{
           padding: 24,
-          gap: 24,
+          gap: 20,
           paddingBottom: 140 + insets.bottom,
         }}
         data={shippingTypes}
         keyExtractor={(item, index) => String(item.id ?? index)}
         refreshing={Boolean(loading)}
         renderItem={({ item }: { item: ShippingTypeType }) => (
-          <MiniCard onPress={() => changeShippingType(item)}>
-            <Styled.ShippingTypeIcon>
-              <MaterialCommunityIcons
-                name={item.icon_name as any}
-                size={24}
-                color="white"
-              />
-            </Styled.ShippingTypeIcon>
+          <MiniCard
+            style={{ paddingHorizontal: 18, paddingVertical: 18, gap: 14 }}
+            onPress={() => changeShippingType(item)}
+          >
+            <Shadow
+              style={{ borderRadius: 26 }}
+              distance={6}
+              startColor={`${theme.primary[500]}20`}
+              endColor={`${theme.primary[500]}20`}
+            >
+              <Styled.ShippingTypeIcon>
+                <MaterialCommunityIcons
+                  name={item.icon_name as any}
+                  size={24}
+                  color="white"
+                />
+              </Styled.ShippingTypeIcon>
+            </Shadow>
             <Styled.ShippingTypeInfo>
-              <Styled.ShippingTypeTitle>{item.title}</Styled.ShippingTypeTitle>
-              <Styled.ShippingTypeDesc>
-                Estimated Arrival,{' '}
-                {calculateEtaDate(item.estimated_arrival_time)}
+              <Styled.ShippingTypeTitle numberOfLines={1}>
+                {item.title}
+              </Styled.ShippingTypeTitle>
+              <Styled.ShippingTypeDesc numberOfLines={2}>
+                {formatShippingEta(item.estimated_arrival_time)}
               </Styled.ShippingTypeDesc>
             </Styled.ShippingTypeInfo>
-            <Styled.ShippingTypePrice>₹{item.price?.toLocaleString('en-IN')}</Styled.ShippingTypePrice>
+            <Styled.ShippingTypePrice>
+              ₹{item.price?.toLocaleString('en-IN')}
+            </Styled.ShippingTypePrice>
             <Checkbox
               disableBuiltInState
               isChecked={selectedShippingType?.title === item.title}
               onPress={() => changeShippingType(item)}
-              size={20}
+              size={22}
               rounded
             />
           </MiniCard>
         )}
-      ></FlatList>
+      />
       <BottomSheet
         backgroundStyle={{
           backgroundColor: theme.darkColors.dark1,
@@ -130,6 +136,6 @@ export const ChooseShipping = ({
           </Button>
         </CheckoutStyled.BottomSheetContainer>
       </BottomSheet>
-    </>
+    </View>
   )
 }

@@ -29,6 +29,7 @@ import { Shadow } from 'react-native-shadow-2'
 import { ShippingAddressType } from 'src/types/shippingAddress'
 import { ShippingTypeType } from 'src/types/shippingTypes'
 import { StackScreenProps } from '@react-navigation/stack'
+import { formatShippingEta } from 'src/utils/shippingEta'
 import { getProductsFromCart } from 'src/api/cart'
 import { getShippingAddresses } from 'src/api/shippingAddresses'
 import { productWithQuantityType } from 'src/types/product'
@@ -84,13 +85,7 @@ export const Checkout = ({
   }, [selectedPromo, totalCost])
 
   const calculateEtaDate = (eta?: string | null) => {
-    if (!eta) return ''
-    const days = eta.split('-')
-    const todaysDate = new Date()
-    const todaysMonth = todaysDate.toLocaleString('en-US', { month: 'short' })
-    return `Estimated Arrival, ${todaysMonth} ${
-      todaysDate.getDate() + Number(days[0] || 0)
-    }-${todaysDate.getDate() + Number(days[1] || 0)}`
+    return formatShippingEta(eta)
   }
 
   useEffect(() => {
