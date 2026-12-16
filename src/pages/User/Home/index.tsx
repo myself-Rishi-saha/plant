@@ -53,7 +53,7 @@ export const Home = ({
       return setModalErrorText(
         `there was an error recieving all products. error code:${error.code}`
       )
-    setSpecialOffers(data)
+    setSpecialOffers(data || [])
     return
   }
 
@@ -63,7 +63,7 @@ export const Home = ({
       return setModalErrorText(
         `there was an error recieving all products. error code:${error.code}`
       )
-    setProducts(data)
+    setProducts(data || [])
     return
   }
 
@@ -74,7 +74,7 @@ export const Home = ({
           offerType: 'normal',
           type: selectedFilter,
         })
-        setProducts(data)
+        setProducts(data || [])
         return
       }
 

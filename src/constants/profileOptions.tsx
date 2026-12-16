@@ -27,7 +27,7 @@ export const profileOptions = [
     icon: <Bell width={24} height={24} stroke={iconColor} />,
     name: 'Notification',
     parentName: 'HomeNav',
-    target: 'Notificationsy',
+    target: 'Notifications',
   },
   {
     icon: <Wallet width={18} height={16} fill={'none'} stroke={iconColor} />,
@@ -54,7 +54,7 @@ export const profileOptions = [
   {
     icon: <Info width={18} height={18} fill={'none'} stroke={iconColor} />,
     name: 'Help Center',
-    target: 'Edit Profile',
+    target: 'PrivacyPolicy',
   },
   {
     icon: <Logout width={20} height={18} fill={'none'} stroke={iconColor} />,

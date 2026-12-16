@@ -85,7 +85,7 @@ export const EditAddress = ({
           <SuccessShield />
           <PaymentMethodsStyled.ModalInfo>
             <PaymentMethodsStyled.ModalTitle>
-              Top Up Successful!
+              Address Saved!
             </PaymentMethodsStyled.ModalTitle>
             <PaymentMethodsStyled.ModalDesc>
               You have successfully {type === 'add' ? 'added' : 'edited'} your

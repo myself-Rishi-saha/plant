@@ -1,4 +1,4 @@
-package com.volxen.furniturestore;
+package com.rishisaha.planton;
 
 import android.app.Application;
 import android.content.res.Configuration;

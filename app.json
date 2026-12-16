@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "furniture-store",
-    "slug": "furniture-store",
+    "name": "Planton",
+    "slug": "planton",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "Potea",
+    "scheme": "planton",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
@@ -24,7 +24,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.volxen.furniturestore"
+      "package": "com.rishisaha.planton"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -33,7 +33,7 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Allow Potea to use Face ID."
+          "faceIDPermission": "Allow Planton to use Face ID."
         }
       ]
     ]

@@ -26,7 +26,7 @@ const WelcomeCourselScreens = [
     image: require('src/assets/img/WelcomeSlideTwo.png'),
   },
   {
-    text: "Let's Shop Your Favorite Plants with Potea Now!",
+    text: "Let's Shop Your Favorite Plants with Planton Now!",
     image: require('src/assets/img/WelcomeSlideThree.png'),
   },
 ]
@@ -76,7 +76,7 @@ export const Welcome = ({
             ]}
           >
             <Styled.WelcomeText>Welcome to 👋</Styled.WelcomeText>
-            <Styled.Title>Potea</Styled.Title>
+            <Styled.Title>Planton</Styled.Title>
             <Styled.WelcomeDescription>
               The best plant e-commerce & online store app of the century for
               your needs!

@@ -57,10 +57,10 @@ export const PaymentMethods = ({
       const { data, error } = await getPaymentMethods()
       const userBalanceInfo = await getCreditBalance()
       setAllPaymentMethods(() => {
-        const newPaymentMethods = data.map((paymentMethod) =>
+        const newPaymentMethods = (data || []).map((paymentMethod) =>
           paymentMethod.title.toLowerCase().includes('wallet')
             ? {
-                balance: `${userBalanceInfo?.data?.balance}` || '0',
+                balance: `${userBalanceInfo?.data?.balance ?? 0}`,
                 ...paymentMethod,
               }
             : paymentMethod

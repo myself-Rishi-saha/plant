@@ -59,29 +59,36 @@ export const AppProvider = ({ children }) => {
   }
 
   useEffect(() => {
+    let isMounted = true
     const getUserSession = async () => {
-      const { data } = await supabase.auth.getUser().then((res) => {
-        setUser(res.data.user as UserType)
-        return res
-      })
-      await supabase
+      const { data } = await supabase.auth.getUser()
+      if (!isMounted || !data?.user?.id) {
+        if (isMounted) setUser(null)
+        return
+      }
+      setUser(data.user as UserType)
+
+      const { data: profileData } = await supabase
         .from('users')
         .select('*, gender:genders(name, id)')
-        .single()
-        .then((res) => {
-          const userInfo = {
-            ...res.data,
-            avatar: `${res.data.avatar}?time=${new Date().getTime()}`,
-            gender: res.data?.gender,
-          }
-          setUser((prev) => {
-            return {
-              ...prev,
-              user_metadata: userInfo,
-            }
-          })
-        })
-      supabase
+        .eq('id', data.user.id)
+        .maybeSingle()
+
+      if (isMounted && profileData) {
+        const userInfo = {
+          ...profileData,
+          avatar: profileData.avatar
+            ? `${profileData.avatar}?time=${new Date().getTime()}`
+            : null,
+          gender: profileData.gender,
+        }
+        setUser((prev) => ({
+          ...prev,
+          user_metadata: userInfo,
+        }))
+      }
+
+      const channel = supabase
         .channel('any')
         .on(
           'postgres_changes',
@@ -89,31 +96,30 @@ export const AppProvider = ({ children }) => {
             event: 'UPDATE',
             schema: 'public',
             table: 'users',
-            filter: `id=eq.${data?.user?.id}`,
+            filter: `id=eq.${data.user.id}`,
           },
           (updatedData) => {
-            console.log({
-              user_metadata: {
-                ...(updatedData.new as UserMetaData),
-                avatar: `${
-                  updatedData.new.avatar
-                }?time=${new Date().getTime()}`,
-              },
-            })
             setUser((prev) => ({
               ...prev,
               user_metadata: {
                 ...(updatedData.new as UserMetaData),
-                avatar: `${
-                  updatedData.new.avatar
-                }?time=${new Date().getTime()}`,
+                avatar: updatedData.new?.avatar
+                  ? `${updatedData.new.avatar}?time=${new Date().getTime()}`
+                  : null,
               },
             }))
           }
         )
         .subscribe()
+
+      return () => {
+        supabase.removeChannel(channel)
+      }
     }
     getUserSession()
+    return () => {
+      isMounted = false
+    }
   }, [session])
 
   const closeErrorModal = () => {

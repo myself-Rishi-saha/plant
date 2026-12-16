@@ -1,6 +1,14 @@
 import { supabase } from 'src/utils/supabase'
 
-export const getPaymentMethods = async ({ limit, offset, amountPerPage }) => {
+export const getPaymentMethods = async ({
+  limit,
+  offset,
+  amountPerPage = 10,
+}: {
+  limit?: number
+  offset?: number
+  amountPerPage?: number
+} = {}) => {
   let query = supabase
     .from('paymentMethods')
     .select('*')

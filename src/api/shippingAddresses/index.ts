@@ -10,8 +10,8 @@ import { supabase } from 'src/utils/supabase'
 export const getShippingAddresses = async ({
   offset,
   limit,
-  amountPerPage,
-}: getShippingAddressesParams) => {
+  amountPerPage = 10,
+}: getShippingAddressesParams = {}) => {
   let query = supabase
     .from('shippingAddresses')
     .select('*')
