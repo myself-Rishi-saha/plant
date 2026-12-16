@@ -22,17 +22,22 @@ export const Profile = ({
   const { setValue, watch, handleSubmit } = useForm()
 
   useEffect(() => {
-    setValue('avatar', {
-      uri: `${storageSupabaseURL}${user.user_metadata.avatar}`,
-    })
+    if (user?.user_metadata?.avatar) {
+      setValue('avatar', {
+        uri: `${storageSupabaseURL}${user.user_metadata.avatar}`,
+      })
+    } else {
+      setValue('avatar', undefined)
+    }
   }, [user?.user_metadata?.avatar])
 
   const onProfileImageChange = async (formData) => {
+    if (!user?.id) return
     try {
       if (formData?.avatar?.base64) {
         const { data, error } = await uploadUserProfileImage({
           avatarBase64: formData?.avatar?.base64,
-          userId: user.id,
+          userId: user?.id,
         })
 
         formData.avatar = data?.path
@@ -47,7 +52,7 @@ export const Profile = ({
       const { error } = await supabase
         .from('users')
         .update(formData)
-        .eq('id', user.id)
+        .eq('id', user?.id)
 
       if (error && error.code) {
         return setModalErrorText(
@@ -79,7 +84,8 @@ export const Profile = ({
               selectionLimit: 1,
               base64: true,
             })
-            if (!result.assets[0].uri) return
+            if (result.canceled || !result.assets?.length || !result.assets[0]?.uri)
+              return
             setValue('avatar', {
               uri: result.assets[0].uri,
               base64: result.assets[0].base64,
@@ -90,7 +96,7 @@ export const Profile = ({
           <FillProfileStyled.ProfilePictureContainer>
             {watch('avatar')?.uri ? (
               <Image
-                key={`${user.user_metadata.avatar}`}
+                key={`${user?.user_metadata?.avatar ?? ''}`}
                 source={{
                   uri: watch('avatar').uri,
                   width: 140,
@@ -106,22 +112,23 @@ export const Profile = ({
           </FillProfileStyled.ProfilePictureContainer>
         </TouchableOpacity>
         <Styled.FullName ellipsizeMode="tail" numberOfLines={1}>
-          {user.user_metadata.full_name}
+          {user?.user_metadata?.full_name}
         </Styled.FullName>
         <Styled.Email ellipsizeMode="tail" numberOfLines={1}>
-          {user.user_metadata.email}
+          {user?.user_metadata?.email}
         </Styled.Email>
       </Styled.ProfilePreview>
       <Styled.Line />
       {profileOptions.map(
         ({ icon, name, target, color, noArrow, parentName }) => (
           <Styled.ProfileOption
+            key={name}
             onPress={() => {
               if (name.toLowerCase().includes('logout'))
                 return supabase.auth.signOut()
               const parent = navigation.getParent()
               parentName
-                ? parent.navigate(parentName, { screen: target })
+                ? parent?.navigate(parentName, { screen: target })
                 : navigation.navigate(target as any)
             }}
           >

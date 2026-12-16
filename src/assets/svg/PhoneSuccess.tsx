@@ -1,3 +1,4 @@
+import React from 'react'
 import { ClipPath, Defs, G, Path, Rect, Svg, SvgProps } from 'react-native-svg'
 
 export const PhoneSuccess = (props: SvgProps) => {

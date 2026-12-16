@@ -3,6 +3,6 @@
     "jsx": "react",
     "baseUrl": "."
   },
-  "exclude": ["node_modules"],
+  "exclude": ["node_modules", "backend"],
   "extends": "expo/tsconfig.base"
 }

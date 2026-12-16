@@ -67,12 +67,12 @@ export const Cart = ({
   }, [loading])
 
   const handleProductDelete = (product: productWithQuantityType) => {
-    sheetRef.current.present()
+    sheetRef.current?.present()
     setSelectedProduct(product)
   }
 
   const closeRemoveItemSheet = () => {
-    sheetRef.current.close()
+    sheetRef.current?.close()
     setSelectedProduct(null)
   }
 
@@ -111,7 +111,7 @@ export const Cart = ({
 
   const handleRemoveProductRefresh = () => {
     getCartProducts()
-    sheetRef.current.close()
+    sheetRef.current?.close()
   }
 
   useEffect(() => {

@@ -12,25 +12,30 @@ export const SocialLogin = async ({
   const redirectUrl = makeRedirectUri({
     path: '/auth/callback',
   })
-  console.log({
-    url: `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${redirectUrl}`,
-    redirectUrl,
-  })
+  const authUrl = `${SUPABASE_URL}/auth/v1/authorize?provider=${provider}&redirect_to=${redirectUrl}`
 
   const authResponse = await startAsync({
-    authUrl: `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${redirectUrl}`,
+    authUrl,
     returnUrl: redirectUrl,
   })
-  console.log({ authResponse })
 
-  if (authResponse.type === 'success' && typeof rememberMe === 'boolean') {
-    AsyncStorage.setItem('rememberMe', `${rememberMe}`)
-  }
-
-  if (authResponse.type === 'success') {
-    supabase.auth.setSession({
+  if (
+    authResponse.type === 'success' &&
+    authResponse.params?.access_token &&
+    authResponse.params?.refresh_token
+  ) {
+    if (typeof rememberMe === 'boolean') {
+      await AsyncStorage.setItem('rememberMe', `${rememberMe}`)
+    }
+    const { data, error } = await supabase.auth.setSession({
       access_token: authResponse.params.access_token,
       refresh_token: authResponse.params.refresh_token,
     })
+    return { data, error }
+  }
+
+  return {
+    data: null,
+    error: { message: `Social login ${authResponse.type}` },
   }
 }

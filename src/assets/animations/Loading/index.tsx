@@ -1,3 +1,4 @@
+import React from 'react'
 import { LoadingLottie } from './Loading.styles'
 import { theme } from 'src/styles/theme'
 

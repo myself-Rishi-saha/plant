@@ -5,6 +5,7 @@ import {
 } from 'src/styles/utils/typography'
 
 import { Button } from '../Button'
+import { LinearGradient } from 'expo-linear-gradient'
 import styled from 'styled-components/native'
 
 export const TopUpButton = styled(Button)`
@@ -59,7 +60,7 @@ export const Top = styled.View`
   justify-content: space-between;
 `
 
-export const Container = styled.ImageBackground`
+export const Container = styled(LinearGradient)`
   border-radius: 40px;
   display: flex;
   justify-content: space-between;

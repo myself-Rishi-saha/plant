@@ -20,14 +20,16 @@ export const Notifications = () => {
   const { user } = useContext(AppContext)
 
   useEffect(() => {
+    if (!user?.created_at) return
     fetchData({
       userCreationDate: user.created_at,
     })
-  }, [])
+  }, [user?.created_at])
 
   return (
     <FlatList
       data={data}
+      keyExtractor={(item, index) => item?.date ?? String(index)}
       onRefresh={() => onPageRefresh()}
       refreshing={loading}
       contentContainerStyle={{
@@ -39,9 +41,10 @@ export const Notifications = () => {
         <Styled.Container>
           <Styled.DateTitle>{item.date}</Styled.DateTitle>
           <Styled.Notifications>
-            {item.notifications?.map((notification: notificationType) => {
-              return (
-                <Styled.Notification>
+            {item.notifications?.map(
+              (notification: notificationType, index: number) => {
+                return (
+                  <Styled.Notification key={notification?.id ?? index}>
                   <Styled.NotificationIcon>
                     <MaterialCommunityIcons
                       name={notification?.notification_types?.icon_name as any}

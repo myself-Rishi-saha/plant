@@ -48,11 +48,12 @@ export const FillProfile = ({
         type: 'custom',
         message: 'You must be 18 years or older to continue',
       })
+    if (!user?.id) return
     try {
       if (formData?.avatar?.base64) {
         const { error } = await supabase.storage
           .from('avatars')
-          .upload(`${user.id}.png`, decode(formData?.avatar?.base64), {
+          .upload(`${user?.id}.png`, decode(formData?.avatar?.base64), {
             cacheControl: '3600',
             upsert: true,
             contentType: 'image/png',
@@ -72,7 +73,7 @@ export const FillProfile = ({
       const { error } = await supabase
         .from('users')
         .update({ avatar: formData?.avatar?.uri, ...formData })
-        .eq('id', user.id)
+        .eq('id', user?.id)
       if (error && error.code) {
         return setModalErrorText(
           `there was an error with updating your information ${
@@ -92,15 +93,17 @@ export const FillProfile = ({
 
   useEffect(() => {
     const checkUserMetaData = async () => {
-      if (!!user.user_metadata) {
+      if (user?.user_metadata) {
         const { id, avatar, created_at, date_of_birth, gender, ...otherdata } =
           user.user_metadata
         reset({
           ...otherdata,
-          avatar: {
-            uri: `${storageSupabaseURL}${avatar}?time=${new Date().getTime()}`,
-          },
-          date_of_birth: new Date(date_of_birth),
+          avatar: avatar
+            ? {
+                uri: `${storageSupabaseURL}${avatar}?time=${new Date().getTime()}`,
+              }
+            : undefined,
+          date_of_birth: date_of_birth ? new Date(date_of_birth) : undefined,
           gender: Number(gender) ? `${gender}` : null,
         })
       }
@@ -135,6 +138,7 @@ export const FillProfile = ({
             selectionLimit: 1,
             base64: true,
           })
+          if (result.canceled || !result.assets?.length) return
           setValue('avatar', {
             uri: result.assets[0].uri,
             base64: result.assets[0].base64,
@@ -179,8 +183,9 @@ export const FillProfile = ({
           mode={'date'}
           is24Hour={true}
           onChange={(event, selectedDate) => {
-            setDatepickerValue(new Date(selectedDate.toDateString()))
             setIsDatepickerOpen(false)
+            if (!selectedDate) return
+            setDatepickerValue(new Date(selectedDate.toDateString()))
 
             setValue('date_of_birth', new Date(selectedDate.toDateString()))
             if (!!isOverEighteen(selectedDate))

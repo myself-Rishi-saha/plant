@@ -11,11 +11,14 @@ export const getShippingAddresses = async ({
   offset,
   limit,
   amountPerPage = 10,
+  userId,
 }: getShippingAddressesParams = {}) => {
   let query = supabase
     .from('shippingAddresses')
     .select('*')
     .order('created_at', { ascending: false })
+
+  if (userId) query = query.eq('user_id', userId)
 
   let count
   if (limit) query = query.limit(limit)

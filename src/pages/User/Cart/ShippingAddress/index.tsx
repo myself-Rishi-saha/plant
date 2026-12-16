@@ -42,19 +42,21 @@ export const ShippingAddress = ({
 
   useEffect(() => {
     const getUsersShippingAddresses = async () => {
+      if (!user?.id) return
       setLoading(true)
-      const { data, error } = await getShippingAddresses({ userId: user?.id })
+      const { data, error } = await getShippingAddresses({ userId: user.id })
       setShippingAddresses(data || [])
       setLoading(false)
     }
     getUsersShippingAddresses()
-  }, [])
+  }, [user?.id])
 
   return (
     <>
       <FlatList
         contentContainerStyle={{ padding: 20, gap: 30, paddingBottom: 140 }}
         data={shippingAddresses}
+        keyExtractor={(item, index) => String(item.id ?? index)}
         renderItem={({ item }: { item: ShippingAddressType }) => (
           <MiniCard onPress={() => setSelectedShippingAddress(item)}>
             <Shadow

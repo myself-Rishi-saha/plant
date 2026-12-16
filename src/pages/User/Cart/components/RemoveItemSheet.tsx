@@ -10,7 +10,7 @@ import { productWithQuantityType } from 'src/types/product'
 import { theme } from 'src/styles/theme'
 
 interface Props {
-  sheetRef: React.Ref<BottomSheetModalMethods>
+  sheetRef: React.RefObject<BottomSheetModalMethods>
   handleProductDelete: (product: productWithQuantityType) => void
   closeRemoveItemSheet: () => void
   selectedProduct?: productWithQuantityType
@@ -26,16 +26,19 @@ export const RemoveItemSheet = ({
 }: Props) => {
   const { setModalErrorText } = useContext(AppContext)
   const handleProductRemoval = async () => {
+    if (!selectedProduct?.id) return
     const { data, error } = await deleteCartProduct({ id: selectedProduct.id })
-    refreshProducts()
-    if (error && error.code) {
-      if (error || !data?.quantity) {
-        setModalErrorText(
-          `There was an error when trying to update the quantity. error code: ${error?.code}`
-        )
-        return
-      }
+    const removedData = data as { quantity?: number } | null
+    if (error || (removedData && !removedData.quantity)) {
+      setModalErrorText(
+        `There was an error when trying to remove the item from cart.${
+          error?.code ? ` error code: ${error.code}` : ''
+        }`
+      )
+      return
     }
+    refreshProducts()
+    sheetRef.current?.close()
   }
 
   return (

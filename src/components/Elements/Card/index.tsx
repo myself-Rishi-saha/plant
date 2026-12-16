@@ -3,7 +3,6 @@ import * as Styled from './Card.styles'
 import { FontAwesome } from '@expo/vector-icons'
 import React from 'react'
 import { StackNavigationProp } from '@react-navigation/stack'
-import { View } from 'react-native'
 import { WalletStackParamList } from 'src/navigators/WalletNavigator/WalletNavigator.types'
 import { theme } from 'src/styles/theme'
 
@@ -16,9 +15,9 @@ interface Props {
 export const Card = ({ username, balance, navigation }: Props) => {
   return (
     <Styled.Container
-      resizeMode={'cover'}
-      imageStyle={{ borderRadius: 40 }}
-      source={{ uri: 'https://i.imgur.com/zgVZrHK.png' }}
+      colors={[theme.primary[500], '#14E685']}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
     >
       <Styled.Top>
         <Styled.TopCardDetails>

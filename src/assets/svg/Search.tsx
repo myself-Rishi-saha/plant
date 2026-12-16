@@ -1,3 +1,4 @@
+import React from 'react'
 import { Circle, Path, Svg, SvgProps } from 'react-native-svg'
 
 export const Search = (props: SvgProps) => {

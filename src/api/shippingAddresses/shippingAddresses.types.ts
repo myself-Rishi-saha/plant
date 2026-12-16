@@ -1,9 +1,10 @@
 import { ShippingAddressType } from 'src/types/shippingAddress'
 
 export type getShippingAddressesParams = {
-  offset: number
+  offset?: number
   amountPerPage?: number
-  limit: number
+  limit?: number
+  userId?: string
 }
 
 export type getShippingAddressParams = {
